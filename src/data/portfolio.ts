@@ -12,8 +12,6 @@ export type FigureId = 'clq-start' | 'clq-change' | 'ltq' | 'strengths' | 'golem
 export type Paragraph = string | { readonly label: string; readonly text: string };
 
 export type Part =
-  /** Guide text that asks for no written answer of its own. */
-  | { readonly kind: 'prompt'; readonly text?: string; readonly bullets?: readonly string[] }
   | { readonly kind: 'qa'; readonly question: string; readonly answer: readonly Paragraph[] }
   /** An answer shown without the guide's question. */
   | { readonly kind: 'answer'; readonly answer: readonly Paragraph[] }
@@ -61,7 +59,6 @@ export const leadersTable = {
 
 export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
   understanding: [
-    { kind: 'prompt', text: 'After completing the following activities:', bullets: ['Conceptualising Leadership Questionnaire'] },
     { kind: 'figure', figure: 'clq-start' },
     { kind: 'leaders' },
     {

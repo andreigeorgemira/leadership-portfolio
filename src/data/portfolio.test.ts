@@ -37,7 +37,6 @@ describe('portfolio content', () => {
     const texts = allParts.flatMap((part) => {
       if (part.kind === 'qa') return [part.question, ...part.answer.map(textOf)];
       if (part.kind === 'answer') return part.answer.map(textOf);
-      if (part.kind === 'prompt') return [part.text ?? '', ...(part.bullets ?? [])];
       return [];
     });
 

@@ -19,19 +19,6 @@ const { parts, emphasis = false } = Astro.props;
 {
   parts.map((part) => {
     switch (part.kind) {
-      case 'prompt':
-        return (
-          <div class="prompt" data-observe data-reveal>
-            {part.text && <p>{part.text}</p>}
-            {part.bullets && (
-              <ul>
-                {part.bullets.map((bullet) => (
-                  <li>{bullet}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
       case 'qa':
         return <QA question={part.question} answer={part.answer} emphasis={emphasis} />;
       case 'answer':
@@ -59,31 +46,6 @@ const { parts, emphasis = false } = Astro.props;
 }
 
 <style>
-  .prompt {
-    margin-block: var(--space-6) var(--space-4);
-    padding-left: var(--space-4);
-    border-left: 3px solid var(--ochre);
-    max-width: 72ch;
-    color: var(--ink-2);
-    font-size: var(--step--1);
-    line-height: 1.6;
-  }
-
-  .prompt:first-child {
-    margin-top: 0;
-  }
-
-  .prompt ul {
-    margin: var(--space-2) 0 0;
-    padding-left: 1.1em;
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .prompt li::marker {
-    color: var(--terra);
-  }
-
   .lone-answer {
     max-width: var(--measure);
     margin-block: var(--space-3) var(--space-6);
