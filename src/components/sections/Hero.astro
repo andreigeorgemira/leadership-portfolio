@@ -1,7 +1,7 @@
 ---
 import Postcard from '../ui/Postcard.astro';
 import { chapters, chapterNumberLabel } from '../../data/chapters';
-import { objectives, portfolioTitle } from '../../data/portfolio';
+import { portfolioTitle } from '../../data/portfolio';
 import { profile } from '../../data/profile';
 ---
 
@@ -16,13 +16,6 @@ import { profile } from '../../data/profile';
       <p class="byline">
         <span class="hand">{profile.name}</span>
       </p>
-
-      <section class="objectives" aria-labelledby="objectives-title">
-        <h2 id="objectives-title" class="eyebrow">Objectives</h2>
-        <ul>
-          {objectives.map((objective) => <li>{objective}</li>)}
-        </ul>
-      </section>
     </div>
 
     <div class="visual">
@@ -116,33 +109,6 @@ import { profile } from '../../data/profile';
 
   .byline .hand {
     font-size: 1.75rem;
-  }
-
-  .objectives {
-    margin-top: var(--space-6);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line-strong);
-    max-width: 38rem;
-  }
-
-  .objectives h2 {
-    font-family: var(--font-body);
-    font-size: var(--step--1);
-    margin-bottom: var(--space-2);
-  }
-
-  .objectives ul {
-    margin: 0;
-    padding-left: 1.1em;
-    display: grid;
-    gap: var(--space-2);
-    color: var(--ink-2);
-    font-size: var(--step--1);
-    line-height: 1.55;
-  }
-
-  .objectives li::marker {
-    color: var(--terra);
   }
 
   .visual {

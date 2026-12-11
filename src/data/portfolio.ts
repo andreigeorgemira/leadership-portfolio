@@ -1,7 +1,7 @@
 /**
- * The portfolio's words, transcribed from the PDF in its order: the guide's
- * prompts and questions and my answers, verbatim. Sections render this data
- * as is, so nothing is left out and nothing is added.
+ * The portfolio's words, transcribed from the PDF in its order: my answers
+ * verbatim, with the guide's questions kept where they head an answer.
+ * Sections render this data as is, so nothing is added.
  */
 import type { ChapterId } from './chapters';
 import type { PhotoId } from './photos';
@@ -15,7 +15,7 @@ export type Part =
   /** Guide text that asks for no written answer of its own. */
   | { readonly kind: 'prompt'; readonly text?: string; readonly bullets?: readonly string[] }
   | { readonly kind: 'qa'; readonly question: string; readonly answer: readonly Paragraph[] }
-  /** An answer that follows the prompt right before it. */
+  /** An answer shown without the guide's question. */
   | { readonly kind: 'answer'; readonly answer: readonly Paragraph[] }
   | { readonly kind: 'figure'; readonly figure: FigureId }
   | { readonly kind: 'leaders' }
@@ -25,13 +25,6 @@ export const portfolioTitle = {
   course: 'Leadership and Team Management',
   title: 'Portfolio: Developing my self-knowledge as a Leader',
 } as const;
-
-export const objectives: readonly string[] = [
-  'To gain knowledge about your conceptions of leadership and your traits, skills, behaviors and styles as a leader.',
-  'To reflect on your development as a leader.',
-  'To gain a very important leadership skill: self-knowledge.',
-  'To develop and reflect on the acquisition of other leadership skills: conflict management, team management, etc.',
-];
 
 export interface LeaderRow {
   readonly leader: string;
@@ -70,16 +63,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
   understanding: [
     { kind: 'prompt', text: 'After completing the following activities:', bullets: ['Conceptualising Leadership Questionnaire'] },
     { kind: 'figure', figure: 'clq-start' },
-    {
-      kind: 'prompt',
-      bullets: [
-        'Who is the best leader you have ever met (everyday leader)? It is not necessary to disclose their identity. Use a label that enables you to recognise who they are, but which is not identifiable to others. It should be someone you know and are in contact with. What is he/she like (characteristics)? What does he/she do to be a leader (behaviours)? How does he/she inspire you to become a leader?',
-        'Who is the worst leader you have ever met (everyday leader)? It is not necessary to disclose their identity. Use a label that enables you to recognise who they are, but which is not identifiable to others. It should be someone you know and are in contact with. What is he/she like (characteristics)? What does he/she do to be a leader (behaviours)?',
-        'Select a historical or current leader for you (it might be a singer, a political leader, an activist, an influencer, etc.). It should be someone you have not met personally. What was/is he/she like (characteristics)? What did/does he/she do to be a leader (behaviours)? How does he/she inspire you to become a leader?',
-      ],
-    },
     { kind: 'leaders' },
-    { kind: 'prompt', text: 'Reflect on your conception of leadership through these questions:' },
     {
       kind: 'qa',
       question: 'What are your higher scores on the Conceptualising Leadership Questionnaire?',
@@ -105,9 +89,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
 
   evolution: [
     {
-      kind: 'qa',
-      question:
-        'At the end of this course, complete again the Conceptualising Leadership Questionnaire. How has your conception of leadership/what is a leader evolved (if that is so) throughout this course? Discuss.',
+      kind: 'answer',
       answer: [
         'At the beginning of the course, my highest score in the Conceptualising Leadership Questionnaire was skill emphasis (18). At the end of the course, my highest score is trait emphasis (20), followed by skill, relationship and process emphasis (17 each).',
         'I think my conception of leadership has evolved during this course. Now I give more importance to the personal traits of the leader, like being empathetic, trustworthy or self-confident. I think that this is because of a film about Steve Jobs that we watched in class and the discussion we had about it.',
@@ -118,19 +100,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
   ],
 
   'leader-in-me': [
-    {
-      kind: 'prompt',
-      text: 'After completing the following questionnaires and interpreting their results:',
-      bullets: ['Traits: Leadership Traits Questionnaire (on Moodle)'],
-    },
     { kind: 'figure', figure: 'ltq' },
-    {
-      kind: 'prompt',
-      bullets: [
-        'Strengths: VIA Character Strengths survey (www.viacharacter.org) or High5 Strengths test (HIGH5 - Take The Strengths Test) or just read each of the 34 Clifton strengths and identify your 5 top strengths through self-assessment (What Are the 34 CliftonStrengths Themes? | EN - Gallup).',
-        'Style: Goleman Leadership Style Questionnaire (on Moodle)',
-      ],
-    },
     {
       kind: 'answer',
       answer: [
@@ -139,10 +109,6 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
     },
     { kind: 'figure', figure: 'strengths' },
     { kind: 'figure', figure: 'goleman' },
-    {
-      kind: 'prompt',
-      text: 'Reflect on your traits, strengths and your style to develop as an effective leader, by responding to the following questions based on what you know about yourself and the scores you received on the questionnaires you have completed:',
-    },
     {
       kind: 'qa',
       question: 'How would you describe yourself as a leader?',
@@ -267,19 +233,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
 
   projected: [
     {
-      kind: 'prompt',
-      text: 'Identify three people (e.g. friends, coworkers, colleagues, family members) from whom you feel comfortable asking for feedback about yourself and you think they know you well. Ask each of these individuals to do the following:',
-      bullets: [
-        'Think of a time or situation when they saw you at your best',
-        'Tell a brief story about what you were doing',
-        'Describe why you were performing well in this situation',
-        'Identify your weaknesses',
-      ],
-    },
-    {
-      kind: 'qa',
-      question:
-        'From the answers the individuals gave to the thee first points, identify two or three recurring themes. These themes represent your strengths. Are the strengths others identified about you consistent with your perceived strengths as a leader in section 3? In what areas your perceptions about your strengths are similar to or different from those of others? Are the weaknesses others identified about you consistent with your perceived weaknesses as a leader? Reflect on how different is your self-image from the image you project on others.',
+      kind: 'answer',
       answer: [
         'From the answers that my boyfriend, my sister and my mother gave, I can identify three recurring themes that represent my strengths:',
         {
@@ -304,9 +258,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
 
   context: [
     {
-      kind: 'qa',
-      question:
-        'What situations/context have favoured your emergence as a leader? If you haven’t emerged yet, what context/situation do you think will favour your emergence as a leader? What characteristics should your followers have? According to the Goleman Leadership Style Questionnaire, in what situations your style work best?',
+      kind: 'answer',
       answer: [
         'The situations that have favoured my emergence as a leader are when we had a project to do and I saw that nobody was saying anything. In those situations I made a group and proposed to start, divide the tasks and set a deadline.',
         "I think my followers should be creative people, because I work better with people who make me feel that I won't have to give too much of myself. On the other hand, I find it harder to work with people without initiative, because I feel that I will have to do everything myself.",
@@ -316,24 +268,19 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
   ],
 
   aspirational: [
-    { kind: 'prompt', text: '“My best possible selves as a leader”. Adapted from Laura King (2001)' },
     {
-      kind: 'qa',
-      question:
-        'What kind of leader you want to become? Think of yourself in the future in the workplace. Imagine that everything has gone as well as it could be.',
+      kind: 'answer',
       answer: ['I would like to be the type of leader that everyone trusts and that is an example for others.'],
     },
     {
-      kind: 'qa',
-      question: 'How do you visualise in the future? Doing what?',
+      kind: 'answer',
       answer: [
         'In the future I see myself working as the manager of a hotel, I would like it to be in a paradise place full of nature. My day to day would be controlling that everything goes well and enjoying what I do.',
       ],
     },
     { kind: 'photo', photo: 'island-resort' },
     {
-      kind: 'qa',
-      question: 'What objectives can you set from this visualisation? How can you achieve them?',
+      kind: 'answer',
       answer: [
         'From this visualisation, the objectives I can set are to learn more languages, improve my self-confidence, control my emotions and focus on my goal.',
         'To achieve them, I could take language courses or go abroad, take on more responsibility in group projects and at work to gain confidence, take some time before reacting when I get angry, and set small goals with deadlines to stay focused.',
@@ -343,13 +290,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
 
   teams: [
     {
-      kind: 'prompt',
-      text: 'Based on your results on Belbin Self-Perception Inventory, the team roles that other members in your team allocated to you from observation of your behaviours and skills, and the Belbin roles of the other members in your team for the presentation assignment in this course:',
-    },
-    {
-      kind: 'qa',
-      question:
-        'According to the Self-Perception Inventory, what are your top prominent team roles (2-3), your Manageable team roles and the Least Preferred Roles?',
+      kind: 'answer',
       answer: [
         'According to the Self-Perception Inventory, my top prominent team roles are Shaper, with 11 points, and Completer Finisher, with 10 points. My manageable team roles are Implementer, Resource Investigator and Specialist, with 9 points each, and Team Worker, with 8 points. Finally, my least preferred roles are Coordinator and Monitor Evaluator, with 7 points each, and Plant, with 0 points.',
       ],
@@ -368,7 +309,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
       question:
         'According to the other members in your group, what team roles have you played in this group? Does how you see yourself match how others see you?',
       answer: [
-        "I couldn't attend the session where my group assigned the team roles, so they didn't allocate any role to me. However, based on my behaviour in the group, I think they would see me as a Shaper, because I usually take the initiative to start and set deadlines, and as a Completer Finisher, because I care about delivering on time. This would match how I see myself in the Self-Perception Inventory.",
+        'Based on my behaviour in the group, I think they would see me as a Shaper, because I usually take the initiative to start and set deadlines, and as a Completer Finisher, because I care about delivering on time. This would match how I see myself in the Self-Perception Inventory.',
       ],
     },
     {
@@ -390,7 +331,6 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
         "To be honest, I haven't explored these talents much. Before this activity, I knew more or less what each person was good at, but I didn't think about it when we divided the tasks. Now that I know the roles, I would try to ask each person what they prefer to do and divide the work according to their strengths.",
       ],
     },
-    { kind: 'prompt', text: 'Based on your reflection on your experience with this group.' },
     {
       kind: 'qa',
       question: 'Did you work as a team or as group? Justify.',
@@ -540,9 +480,7 @@ export const chapterParts: Readonly<Record<ChapterId, readonly Part[]>> = {
 
   'me-as-a-leader': [
     {
-      kind: 'qa',
-      question:
-        'Based on the responses to all the questions and your own reflection, describe yourself as a leader in the physical or online portfolio. For the online portfolio you can use wordpress, blogger or wix supports.',
+      kind: 'answer',
       answer: [
         'I would say that I am a leader who focuses on getting things done. Even though at first that is the only thing I care about, later I stop to think about the people and I try to make them feel good and important.',
         "I think my biggest strength is moving the work forward no matter how hard it is, and taking all the opinions into account. I know that I don't know everything and that I still have a lot to learn.",

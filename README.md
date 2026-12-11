@@ -2,9 +2,9 @@
 
 Static Astro site for the *Leadership and Team Management* portfolio
 ("Portfolio: Developing my self-knowledge as a Leader"). One page with the
-nine sections of the portfolio PDF in its order, every question and answer
-word for word, charts built from the questionnaire results, and an annex with
-the original images. No database, no backend.
+nine sections of the portfolio PDF in its order, every answer word for word
+(with the guide's question where it heads one), charts built from the
+questionnaire results, and an annex with the original images. No database, no backend.
 
 ## Commands
 
@@ -26,7 +26,7 @@ First E2E run: `npx playwright install chromium`.
 ```text
 src/
 ├── data/
-│   ├── portfolio.ts     # the PDF's text, verbatim and in order, as "parts" per chapter
+│   ├── portfolio.ts     # the PDF's answers, verbatim and in order, as "parts" per chapter
 │   ├── chapters.ts      # section numbers and titles
 │   ├── questionnaires.ts# numbers transcribed from the questionnaire images
 │   ├── evidence.ts      # annex images, in PDF order, with ids the charts link to
