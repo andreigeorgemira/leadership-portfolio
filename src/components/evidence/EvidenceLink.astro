@@ -1,0 +1,30 @@
+---
+/**
+ * Link to a full-size annex image. With JavaScript it opens the lightbox;
+ * without it, it is a plain link to the image.
+ */
+import { evidenceById } from '../../data/evidence';
+import { evidenceLabel } from '../../lib/evidence';
+import { fullImage } from './full-image';
+
+interface Props {
+  id: string;
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+const found = evidenceById(id);
+const full = await fullImage(found.item.image);
+---
+
+<a
+  class={className}
+  href={full.src}
+  target="_blank"
+  rel="noopener"
+  data-lightbox-src={full.src}
+  data-lightbox-alt={found.item.alt}
+  data-lightbox-caption={evidenceLabel(found)}
+>
+  <slot />
+</a>

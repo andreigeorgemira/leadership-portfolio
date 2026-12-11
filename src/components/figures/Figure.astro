@@ -1,0 +1,99 @@
+---
+/**
+ * The chart for each figure slot in the portfolio content. Every chart is
+ * computed from data transcribed from the annex images it links to.
+ */
+import BarList from '../charts/BarList.astro';
+import Dumbbell from '../charts/Dumbbell.astro';
+import Strengths from './Strengths.astro';
+import type { FigureId } from '../../data/portfolio';
+import { belbinRoles, clqAnswers, golemanAnswers, traitRatings } from '../../data/questionnaires';
+import { averageOf, CLQ_DIMENSIONS, CLQ_SCALE, GOLEMAN_STYLES, scoreClq, scoreGoleman } from '../../lib/scoring';
+
+interface Props {
+  figure: FigureId;
+}
+
+const { figure } = Astro.props;
+
+const CLQ_TICKS = [4, 8, 12, 16, 20];
+const clqStart = scoreClq(clqAnswers.start);
+const clqEnd = scoreClq(clqAnswers.end);
+const goleman = scoreGoleman(golemanAnswers);
+const belbinBands = [
+  { key: 'prominent', label: 'Top prominent team roles' },
+  { key: 'manageable', label: 'Manageable team roles' },
+  { key: 'least', label: 'Least preferred roles' },
+];
+---
+
+{
+  figure === 'clq-start' && (
+    <BarList
+      title="Conceptualising Leadership Questionnaire"
+      valueName="Total score"
+      rows={CLQ_DIMENSIONS.map((dimension) => ({ label: `${dimension.label} emphasis`, value: clqStart[dimension.key] }))}
+      max={CLQ_SCALE.max}
+      ticks={[0, ...CLQ_TICKS]}
+      sources={['clq-start-1', 'clq-start-2', 'clq-start-3', 'clq-start-scores']}
+    />
+  )
+}
+{
+  figure === 'clq-change' && (
+    <Dumbbell
+      title="Conceptualising Leadership Questionnaire"
+      rows={CLQ_DIMENSIONS.map((dimension) => ({
+        label: `${dimension.label} emphasis`,
+        a: clqStart[dimension.key],
+        b: clqEnd[dimension.key],
+      }))}
+      min={CLQ_SCALE.min}
+      max={CLQ_SCALE.max}
+      ticks={CLQ_TICKS}
+      aName="Beginning of the course"
+      bName="End of the course"
+      sources={['clq-start-scores', 'clq-end-1', 'clq-end-scores']}
+    />
+  )
+}
+{
+  figure === 'ltq' && (
+    <Dumbbell
+      title="Leadership Traits Questionnaire Chart"
+      rows={traitRatings.map((rating) => ({ label: rating.trait, a: rating.self, b: averageOf(rating.raters) }))}
+      min={1}
+      max={5}
+      ticks={[1, 2, 3, 4, 5]}
+      aName="Self-rating"
+      bName="Average rating"
+      sources={['ltq-1', 'ltq-2']}
+    />
+  )
+}
+{figure === 'strengths' && <Strengths />}
+{
+  figure === 'goleman' && (
+    <BarList
+      title="Goleman Leadership Style Questionnaire"
+      valueName="TOTALS"
+      rows={GOLEMAN_STYLES.map((style) => ({ label: style.label, value: goleman[style.key] }))}
+      max={20}
+      ticks={[0, 5, 10, 15, 20]}
+      sources={['goleman']}
+    />
+  )
+}
+{
+  figure === 'belbin' && (
+    <BarList
+      title="Belbin Self-Perception Inventory"
+      valueName="Points"
+      rows={belbinRoles.map((role) => ({ label: role.role, value: role.score, band: role.band }))}
+      max={15}
+      ticks={[0, 5, 10, 15]}
+      bands={belbinBands}
+      sources={['belbin-scores', 'belbin-chart']}
+    />
+  )
+}

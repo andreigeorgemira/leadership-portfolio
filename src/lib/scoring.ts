@@ -39,13 +39,51 @@ function assertValidAnswers(answers: readonly number[]): void {
   });
 }
 
+/** Sums the answers to the given 1-based items. */
+function sumItems(answers: readonly number[], items: readonly number[]): number {
+  return items.reduce((sum, item) => sum + answers[item - 1], 0);
+}
+
 export function scoreClq(answers: readonly number[]): ClqTotals {
   assertValidAnswers(answers);
-  const entries = CLQ_DIMENSIONS.map((dimension) => [
-    dimension.key,
-    dimension.items.reduce((sum, item) => sum + answers[item - 1], 0),
-  ]);
+  const entries = CLQ_DIMENSIONS.map((dimension) => [dimension.key, sumItems(answers, dimension.items)]);
   return Object.fromEntries(entries) as ClqTotals;
+}
+
+export type GolemanStyleKey = 'coercive' | 'pacesetting' | 'democratic' | 'coaching' | 'affiliative' | 'authoritative';
+
+export type GolemanTotals = Record<GolemanStyleKey, number>;
+
+export interface GolemanStyle {
+  readonly key: GolemanStyleKey;
+  readonly label: string;
+  /** 1-based item numbers in this style's column of the scoring table. */
+  readonly items: readonly number[];
+}
+
+const GOLEMAN_ITEM_COUNT = 36;
+
+/** Columns of the Goleman Leadership Style Questionnaire scoring table, in its order. */
+export const GOLEMAN_STYLES: readonly GolemanStyle[] = [
+  { key: 'coercive', label: 'Coercive', items: [3, 10, 15, 22, 26, 35] },
+  { key: 'pacesetting', label: 'Pacesetting', items: [7, 13, 18, 24, 25, 31] },
+  { key: 'democratic', label: 'Democratic', items: [2, 12, 21, 23, 34, 36] },
+  { key: 'coaching', label: 'Coaching', items: [5, 8, 14, 20, 28, 32] },
+  { key: 'affiliative', label: 'Affiliative', items: [1, 6, 11, 19, 29, 33] },
+  { key: 'authoritative', label: 'Authoritative', items: [4, 9, 16, 17, 27, 30] },
+];
+
+export function scoreGoleman(answers: readonly number[]): GolemanTotals {
+  if (answers.length !== GOLEMAN_ITEM_COUNT) {
+    throw new Error(`Expected ${GOLEMAN_ITEM_COUNT} answers, received ${answers.length}`);
+  }
+  answers.forEach((answer, index) => {
+    if (!Number.isInteger(answer) || answer < 0) {
+      throw new Error(`Answer to item ${index + 1} must be a whole number of points, received ${answer}`);
+    }
+  });
+  const entries = GOLEMAN_STYLES.map((style) => [style.key, sumItems(answers, style.items)]);
+  return Object.fromEntries(entries) as GolemanTotals;
 }
 
 export function averageOf(values: readonly number[]): number {

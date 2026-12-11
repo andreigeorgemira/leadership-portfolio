@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { averageOf, CLQ_DIMENSIONS, positionOnScale, scoreClq } from './scoring';
-import { clqAnswers, clqReportedTotals, traitRatings } from '../data/questionnaires';
+import { averageOf, CLQ_DIMENSIONS, GOLEMAN_STYLES, positionOnScale, scoreClq, scoreGoleman } from './scoring';
+import { clqAnswers, clqReportedTotals, golemanAnswers, golemanReportedTotals, traitRatings } from '../data/questionnaires';
 
 describe('scoreClq', () => {
   test('start-of-course answers add up to the totals written on the questionnaire', () => {
@@ -77,5 +77,43 @@ describe('positionOnScale', () => {
 
   test('throws when the scale is empty', () => {
     expect(() => positionOnScale(3, 5, 5)).toThrow('Scale maximum must be greater than its minimum');
+  });
+});
+
+describe('scoreGoleman', () => {
+  test('handwritten answers add up to the TOTALS row of the scoring table', () => {
+    // Arrange
+    const answers = golemanAnswers;
+
+    // Act
+    const totals = scoreGoleman(answers);
+
+    // Assert
+    expect(totals).toEqual(golemanReportedTotals);
+  });
+
+  test('democratic is the dominant style with 18 points, the rest between 14 and 16', () => {
+    const totals = scoreGoleman(golemanAnswers);
+    const others = GOLEMAN_STYLES.filter((style) => style.key !== 'democratic').map((style) => totals[style.key]);
+
+    expect(totals.democratic).toBe(18);
+    expect(Math.min(...others)).toBe(14);
+    expect(Math.max(...others)).toBe(16);
+  });
+
+  test('every one of the 36 items belongs to exactly one style', () => {
+    const items = GOLEMAN_STYLES.flatMap((style) => style.items).sort((a, b) => a - b);
+
+    expect(items).toEqual(Array.from({ length: 36 }, (_, index) => index + 1));
+  });
+
+  test('throws when the table does not have 36 answers', () => {
+    expect(() => scoreGoleman([1, 2, 3])).toThrow('Expected 36 answers, received 3');
+  });
+
+  test('throws when an answer is not a whole number of points', () => {
+    const answers = [...golemanAnswers.slice(0, 35), 2.5];
+
+    expect(() => scoreGoleman(answers)).toThrow('Answer to item 36 must be a whole number of points, received 2.5');
   });
 });

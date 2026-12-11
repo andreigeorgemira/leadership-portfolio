@@ -1,0 +1,23 @@
+---
+import type { Paragraph } from '../../data/portfolio';
+
+interface Props {
+  paragraphs: readonly Paragraph[];
+}
+
+const { paragraphs } = Astro.props;
+---
+
+{
+  paragraphs.map((paragraph) =>
+    typeof paragraph === 'string' ? (
+      <p>{paragraph}</p>
+    ) : (
+      <p>
+        <strong>{paragraph.label}</strong>
+        {' '}
+        {paragraph.text}
+      </p>
+    ),
+  )
+}

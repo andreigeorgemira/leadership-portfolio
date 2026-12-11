@@ -1,0 +1,140 @@
+---
+/**
+ * Frame shared by every chart: title and legend on top, the plot, then an
+ * optional table view and links to the annex images the chart is read from.
+ */
+import SourceLinks from '../evidence/SourceLinks.astro';
+
+interface Props {
+  title: string;
+  sources: readonly string[];
+}
+
+const { title, sources } = Astro.props;
+const hasLegend = Astro.slots.has('legend');
+const hasTable = Astro.slots.has('table');
+---
+
+<figure class="chart" data-observe>
+  <figcaption class="chart-head">
+    <span class="chart-title">{title}</span>
+    {
+      hasLegend && (
+        <span class="legend" aria-hidden="true">
+          <slot name="legend" />
+        </span>
+      )
+    }
+  </figcaption>
+
+  <slot />
+
+  {
+    hasTable && (
+      <details class="table-view">
+        <summary>View as table</summary>
+        <slot name="table" />
+      </details>
+    )
+  }
+
+  <SourceLinks ids={sources} />
+</figure>
+
+<style>
+  .chart {
+    margin: 0;
+    padding: clamp(var(--space-4), 3vw, var(--space-5));
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+  }
+
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+
+  .chart-title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 560;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+
+  .legend :global(.key) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .table-view {
+    margin-top: var(--space-4);
+    font-size: var(--step--1);
+  }
+
+  .table-view summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.5rem;
+    list-style: none;
+    cursor: pointer;
+    color: var(--ink-2);
+    font-weight: 600;
+    width: max-content;
+  }
+
+  .table-view summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .table-view summary::before {
+    content: '';
+    border-left: 5px solid currentColor;
+    border-block: 4px solid transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .table-view summary::before {
+      transition: transform 0.2s var(--ease-out);
+    }
+  }
+
+  .table-view[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .table-view :global(table) {
+    margin-top: var(--space-3);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table-view :global(th),
+  .table-view :global(td) {
+    padding: var(--space-1) var(--space-4) var(--space-1) 0;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table-view :global(thead th) {
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+</style>

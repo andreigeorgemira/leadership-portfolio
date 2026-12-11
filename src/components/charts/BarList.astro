@@ -1,8 +1,11 @@
 ---
 /**
- * Horizontal bar list, one series, value at the tip of each bar.
- * Bars are grouped into ordered bands shown as light→dark steps of one hue.
+ * Horizontal bars, one series, value at the tip of each bar. Optional bands
+ * group the bars into ordered levels shown as light→dark steps of one hue,
+ * with a legend. Narrow cards put each label above its bar.
  */
+import ChartCard from './ChartCard.astro';
+
 export interface Band {
   readonly key: string;
   readonly label: string;
@@ -11,107 +14,108 @@ export interface Band {
 export interface BarRow {
   readonly label: string;
   readonly value: number;
-  readonly band: string;
+  readonly band?: string;
 }
 
 interface Props {
   title: string;
-  note?: string;
   rows: readonly BarRow[];
   max: number;
+  ticks: readonly number[];
   /** Ordered strongest first; each gets the next lighter step of the ramp. */
-  bands: readonly Band[];
+  bands?: readonly Band[];
+  /** Column header for the values in the table view. */
+  valueName: string;
+  sources: readonly string[];
 }
 
-const { title, note, rows, max, bands } = Astro.props;
+const { title, rows, max, ticks, bands = [], valueName, sources } = Astro.props;
 
-const bandIndex = (key: string): number => {
+const bandIndex = (key: string | undefined): number => {
+  if (bands.length === 0) return 0;
   const index = bands.findIndex((band) => band.key === key);
   if (index === -1) throw new Error(`Bar "${key}" has no matching band`);
   return index;
 };
 
-const bandLabel = (key: string): string => bands[bandIndex(key)].label;
+const plotted = rows.map((row) => {
+  const step = bandIndex(row.band);
+  return { ...row, step, bandLabel: bands[step]?.label, width: (row.value / max) * 100 };
+});
+const tickPositions = ticks.map((tick) => ({ tick, pos: (tick / max) * 100 }));
 ---
 
-<figure class="chart" data-observe>
-  <figcaption class="chart-head">
-    <span class="chart-title">{title}</span>
-    <span class="legend" aria-hidden="true">
-      {
-        bands.map((band, index) => (
+<ChartCard title={title} sources={sources}>
+  {
+    bands.length > 0 && (
+      <Fragment slot="legend">
+        {bands.map((band, index) => (
           <span class="key">
             <span class={`swatch step-${index}`} />
             {band.label}
           </span>
+        ))}
+      </Fragment>
+    )
+  }
+
+  <div class="plot">
+    <div class="frame">
+      <div class="gridlines" aria-hidden="true">
+        {tickPositions.map(({ pos }) => <span style={`--x:${pos}`} />)}
+      </div>
+      <ul class="bars">
+        {
+          plotted.map((row, index) => (
+            <li class="bar-row" style={`--w:${row.width};--i:${index}`}>
+              <span class="visually-hidden">
+                {row.label}: {row.value}
+                {row.bandLabel && `, ${row.bandLabel}`}
+              </span>
+              <span class="label" aria-hidden="true">{row.label}</span>
+              <span class="track" aria-hidden="true">
+                <span class={`fill step-${row.step}`} />
+                <span class="value">{row.value}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="axis" aria-hidden="true">
+        {tickPositions.map(({ tick, pos }) => <span style={`--x:${pos}`}>{tick}</span>)}
+      </div>
+    </div>
+  </div>
+
+  <table slot="table">
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Item</span></th>
+        <th scope="col">{valueName}</th>
+        {
+          bands.length > 0 && (
+            <th scope="col">
+              <span class="visually-hidden">Group</span>
+            </th>
+          )
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        plotted.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td>{row.value}</td>
+            {row.bandLabel && <td>{row.bandLabel}</td>}
+          </tr>
         ))
       }
-    </span>
-    {note && <span class="chart-note">{note}</span>}
-  </figcaption>
-
-  <ul class="bars">
-    {
-      rows.map((row, index) => (
-        <li class="bar-row" style={`--w:${(row.value / max) * 100};--i:${index}`}>
-          <span class="visually-hidden">
-            {row.label}: {row.value} points, {bandLabel(row.band)}
-          </span>
-          <span class="label" aria-hidden="true">{row.label}</span>
-          <span class="track" aria-hidden="true">
-            <span class={`fill step-${bandIndex(row.band)}`} />
-            <span class="value">{row.value}</span>
-          </span>
-        </li>
-      ))
-    }
-  </ul>
-</figure>
+    </tbody>
+  </table>
+</ChartCard>
 
 <style>
-  .chart {
-    margin: 0;
-    padding: var(--space-5);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    box-shadow: var(--shadow-card);
-  }
-
-  .chart-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-5);
-    margin-bottom: var(--space-5);
-  }
-
-  .chart-title {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-weight: 560;
-  }
-
-  .chart-note {
-    flex-basis: 100%;
-    color: var(--ink-3);
-    font-size: var(--step--1);
-  }
-
-  .legend {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    font-size: var(--step--1);
-    color: var(--ink-2);
-  }
-
-  .key {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
   .swatch {
     width: 10px;
     height: 10px;
@@ -130,20 +134,68 @@ const bandLabel = (key: string): string => bands[bandIndex(key)].label;
     background: var(--lagoon-3);
   }
 
+  .plot {
+    container-type: inline-size;
+  }
+
+  .frame {
+    --label-w: 11rem;
+    --gap: var(--space-4);
+    /* Room at the end of the track for the value printed at the bar tip. */
+    --tip: 2.5rem;
+    position: relative;
+  }
+
+  .gridlines,
+  .axis {
+    position: absolute;
+    left: calc(var(--label-w) + var(--gap));
+    right: var(--tip);
+  }
+
+  .gridlines {
+    top: 0;
+    bottom: 1.75rem;
+  }
+
+  .gridlines span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--x) * 1%);
+    width: 1px;
+    background: var(--line);
+  }
+
+  .axis {
+    bottom: 0;
+    height: 1.25rem;
+  }
+
+  .axis span {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
   .bars {
+    position: relative;
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 0 1.75rem;
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
 
   .bar-row {
     display: grid;
-    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
-    gap: var(--space-4);
+    grid-template-columns: var(--label-w) minmax(0, 1fr);
+    gap: var(--gap);
     align-items: center;
-    min-height: 1.75rem;
+    min-height: 2rem;
   }
 
   .label {
@@ -154,17 +206,19 @@ const bandLabel = (key: string): string => bands[bandIndex(key)].label;
   }
 
   .track {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    border-left: 1px solid var(--line-strong);
-    min-height: 1.75rem;
+    min-height: 1.5rem;
+    padding-right: var(--tip);
   }
 
   .fill {
-    flex: 0 0 auto;
-    width: calc((100% - 2.5rem) * var(--w) / 100);
-    height: 14px;
+    flex: none;
+    width: calc(var(--w) * 1%);
+    min-width: 2px;
+    height: 16px;
     border-radius: 0 4px 4px 0;
     transform-origin: left center;
   }
@@ -174,6 +228,24 @@ const bandLabel = (key: string): string => bands[bandIndex(key)].label;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
+  }
+
+  .bar-row:hover .label {
+    color: var(--ink);
+  }
+
+  /* Narrow cards: label above its bar so the bar gets the full width. */
+  @container (max-width: 30rem) {
+    .frame {
+      --label-w: 0rem;
+      --gap: 0rem;
+    }
+
+    .bar-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+      padding-block: var(--space-1);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -187,11 +259,11 @@ const bandLabel = (key: string): string => bands[bandIndex(key)].label;
       transition: opacity 0.5s ease calc(0.6s + var(--i) * 60ms);
     }
 
-    :global(.js) .in-view .fill {
+    :global(.js) :global(.in-view) .fill {
       transform: scaleX(1);
     }
 
-    :global(.js) .in-view .value {
+    :global(.js) :global(.in-view) .value {
       opacity: 1;
     }
   }

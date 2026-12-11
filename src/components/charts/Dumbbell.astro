@@ -1,9 +1,11 @@
 ---
 /**
- * Dumbbell chart: two scores per row on a shared scale (e.g. start vs end of
- * course, self-rating vs others). Values are listed in a text column and in a
- * table view, so identity never depends on colour alone.
+ * Dumbbell chart: two scores per row on a shared scale (start vs end of the
+ * course, self-rating vs others). Values are also printed in a text column and
+ * a table view, so identity never depends on colour alone. Narrow cards stack
+ * each row: label and values on top, the track at full width below.
  */
+import ChartCard from './ChartCard.astro';
 import { positionOnScale } from '../../lib/scoring';
 
 export interface DumbbellRow {
@@ -14,16 +16,16 @@ export interface DumbbellRow {
 
 interface Props {
   title: string;
-  note?: string;
   rows: readonly DumbbellRow[];
   min: number;
   max: number;
   ticks: readonly number[];
   aName: string;
   bName: string;
+  sources: readonly string[];
 }
 
-const { title, note, rows, min, max, ticks, aName, bName } = Astro.props;
+const { title, rows, min, max, ticks, aName, bName, sources } = Astro.props;
 
 const format = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 
@@ -37,147 +39,94 @@ const plotted = rows.map((row) => ({
 const tickPositions = ticks.map((tick) => ({ tick, pos: positionOnScale(tick, min, max) }));
 ---
 
-<figure class="chart" data-observe>
-  <figcaption class="chart-head">
-    <span class="chart-title">{title}</span>
-    <span class="legend" aria-hidden="true">
-      <span class="key"><span class="swatch a"></span>{aName}</span>
-      <span class="key"><span class="swatch b"></span>{bName}</span>
-    </span>
-    {note && <span class="chart-note">{note}</span>}
-  </figcaption>
+<ChartCard title={title} sources={sources}>
+  <Fragment slot="legend">
+    <span class="key"><span class="swatch a"></span>{aName}</span>
+    <span class="key"><span class="swatch b"></span>{bName}</span>
+  </Fragment>
 
   <div class="plot">
-    <div class="gridlines" aria-hidden="true">
-      {tickPositions.map(({ pos }) => <span style={`--x:${pos}`} />)}
-    </div>
-    <ul class="rows">
-      {
-        plotted.map((row, index) => (
-          <li class="row" style={`--a:${row.aPos};--b:${row.bPos};--i:${index}`}>
-            <span class="visually-hidden">{row.summary}</span>
-            <span class="label" aria-hidden="true">{row.label}</span>
-            <span class="track" aria-hidden="true">
-              <span class:list={['seg', { reversed: row.b < row.a }]} />
-              <span class="dot a" />
-              <span class="dot b" />
-            </span>
-            <span class="values" aria-hidden="true">
-              {format(row.a)}
-              <span class="arrow">→</span>
-              <strong>{format(row.b)}</strong>
-            </span>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="axis" aria-hidden="true">
-      {tickPositions.map(({ tick, pos }) => <span style={`--x:${pos}`}>{tick}</span>)}
+    <div class="frame">
+      <div class="gridlines" aria-hidden="true">
+        {tickPositions.map(({ pos }) => <span style={`--x:${pos}`} />)}
+      </div>
+      <ul class="rows">
+        {
+          plotted.map((row, index) => (
+            <li class="row" style={`--a:${row.aPos};--b:${row.bPos};--i:${index}`}>
+              <span class="visually-hidden">{row.summary}</span>
+              <span class="label" aria-hidden="true">{row.label}</span>
+              <span class="track" aria-hidden="true">
+                <span class:list={['seg', { reversed: row.b < row.a }]} />
+                <span class="dot a" />
+                <span class="dot b" />
+              </span>
+              <span class="values" aria-hidden="true">
+                <span class="value-a">{format(row.a)}</span>
+                <span class="arrow">→</span>
+                <strong class="value-b">{format(row.b)}</strong>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="axis" aria-hidden="true">
+        {tickPositions.map(({ tick, pos }) => <span style={`--x:${pos}`}>{tick}</span>)}
+      </div>
     </div>
   </div>
 
-  <details class="table-view">
-    <summary>View as table</summary>
-    <table>
-      <thead>
-        <tr><th scope="col"></th><th scope="col">{aName}</th><th scope="col">{bName}</th></tr>
-      </thead>
-      <tbody>
-        {
-          rows.map((row) => (
-            <tr>
-              <th scope="row">{row.label}</th>
-              <td>{format(row.a)}</td>
-              <td>{format(row.b)}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </details>
-</figure>
+  <table slot="table">
+    <thead>
+      <tr><th scope="col"><span class="visually-hidden">Item</span></th><th scope="col">{aName}</th><th scope="col">{bName}</th></tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td>{format(row.a)}</td>
+            <td>{format(row.b)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</ChartCard>
 
 <style>
-  .chart {
-    --label-w: 8.5rem;
-    --values-w: 4.75rem;
-    --gap: var(--space-4);
-    --color-a: var(--terra);
-    --color-b: var(--lagoon);
-    margin: 0;
-    padding: var(--space-5);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    box-shadow: var(--shadow-card);
-  }
-
-  @media (max-width: 560px) {
-    .chart {
-      --label-w: 6.75rem;
-      --values-w: 4.25rem;
-      --gap: var(--space-3);
-      padding: var(--space-4);
-    }
-  }
-
-  .chart-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-5);
-    margin-bottom: var(--space-5);
-  }
-
-  .chart-title {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-weight: 560;
-  }
-
-  .chart-note {
-    flex-basis: 100%;
-    color: var(--ink-3);
-    font-size: var(--step--1);
-  }
-
-  .legend {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    font-size: var(--step--1);
-    color: var(--ink-2);
-  }
-
-  .key {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
   .swatch {
     width: 10px;
     height: 10px;
     border-radius: 50%;
   }
 
-  .swatch.a {
-    background: var(--color-a);
+  .swatch.a,
+  .dot.a {
+    background: var(--terra);
   }
 
-  .swatch.b {
-    background: var(--color-b);
+  .swatch.b,
+  .dot.b {
+    background: var(--lagoon);
   }
 
   .plot {
+    container-type: inline-size;
+  }
+
+  .frame {
+    --label-w: 9rem;
+    --values-w: 4.5rem;
+    --gap: var(--space-4);
     position: relative;
   }
 
   .gridlines,
   .axis {
     position: absolute;
-    left: calc(var(--label-w) + var(--gap));
-    right: calc(var(--values-w) + var(--gap));
+    left: calc(var(--label-w) + var(--gap) + var(--space-2));
+    right: calc(var(--values-w) + var(--gap) + var(--space-2));
   }
 
   .gridlines {
@@ -218,17 +167,20 @@ const tickPositions = ticks.map((tick) => ({ tick, pos: positionOnScale(tick, mi
   .row {
     display: grid;
     grid-template-columns: var(--label-w) minmax(0, 1fr) var(--values-w);
+    grid-template-areas: 'label track values';
     gap: var(--gap);
     align-items: center;
     min-height: 2.25rem;
+    padding-inline: var(--space-2);
     border-radius: var(--radius-s);
   }
 
-  .row:hover .label {
-    color: var(--ink);
+  .row:hover {
+    background: rgb(29 38 34 / 0.04);
   }
 
   .label {
+    grid-area: label;
     font-size: var(--step--1);
     font-weight: 600;
     color: var(--ink-2);
@@ -236,6 +188,7 @@ const tickPositions = ticks.map((tick) => ({ tick, pos: positionOnScale(tick, mi
   }
 
   .track {
+    grid-area: track;
     position: relative;
     height: 1.25rem;
     container-type: inline-size;
@@ -269,15 +222,14 @@ const tickPositions = ticks.map((tick) => ({ tick, pos: positionOnScale(tick, mi
 
   .dot.a {
     left: calc(var(--a) * 1%);
-    background: var(--color-a);
   }
 
   .dot.b {
     left: calc(var(--b) * 1%);
-    background: var(--color-b);
   }
 
   .values {
+    grid-area: values;
     font-size: var(--step--1);
     font-variant-numeric: tabular-nums;
     color: var(--ink-3);
@@ -293,6 +245,28 @@ const tickPositions = ticks.map((tick) => ({ tick, pos: positionOnScale(tick, mi
     margin-inline: 0.2em;
   }
 
+  /* Narrow cards: label and values share the first line, the track gets the full width. */
+  @container (max-width: 30rem) {
+    .frame {
+      --label-w: 0rem;
+      --values-w: 0rem;
+      --gap: 0rem;
+    }
+
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'label values'
+        'track track';
+      gap: var(--space-1) var(--space-3);
+      padding-block: var(--space-2);
+    }
+
+    .gridlines {
+      bottom: 1.5rem;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .seg {
       transform: scaleX(0);
@@ -304,62 +278,12 @@ const tickPositions = ticks.map((tick) => ({ tick, pos: positionOnScale(tick, mi
       transition: transform 0.9s var(--ease-out) calc(0.2s + var(--i) * 70ms);
     }
 
-    :global(.js) .in-view .seg {
+    :global(.js) :global(.in-view) .seg {
       transform: scaleX(1);
     }
 
-    :global(.js) .in-view .dot.b {
+    :global(.js) :global(.in-view) .dot.b {
       transform: translate(-50%, -50%);
     }
-  }
-
-  .table-view {
-    margin-top: var(--space-4);
-    font-size: var(--step--1);
-  }
-
-  .table-view summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 2.5rem;
-    list-style: none;
-    cursor: pointer;
-    color: var(--ink-2);
-    font-weight: 600;
-    width: max-content;
-  }
-
-  .table-view summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .table-view summary::before {
-    content: '';
-    border-left: 5px solid currentColor;
-    border-block: 4px solid transparent;
-    transition: transform 0.2s var(--ease-out);
-  }
-
-  .table-view[open] summary::before {
-    transform: rotate(90deg);
-  }
-
-  table {
-    margin-top: var(--space-3);
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-  }
-
-  th,
-  td {
-    padding: var(--space-1) var(--space-4) var(--space-1) 0;
-    text-align: left;
-    border-bottom: 1px solid var(--line);
-  }
-
-  thead th {
-    color: var(--ink-3);
-    font-weight: 600;
   }
 </style>

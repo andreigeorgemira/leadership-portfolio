@@ -3,32 +3,33 @@ import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import Hero from '../components/sections/Hero.astro';
-import Understanding from '../components/sections/Understanding.astro';
-import Evolution from '../components/sections/Evolution.astro';
-import LeaderInMe from '../components/sections/LeaderInMe.astro';
-import Projected from '../components/sections/Projected.astro';
-import Context from '../components/sections/Context.astro';
-import Aspirational from '../components/sections/Aspirational.astro';
-import Teams from '../components/sections/Teams.astro';
-import Ethics from '../components/sections/Ethics.astro';
-import MeAsLeader from '../components/sections/MeAsLeader.astro';
+import Chapter from '../components/ui/Chapter.astro';
+import Parts from '../components/content/Parts.astro';
 import Evidence from '../components/sections/Evidence.astro';
+import { chapters } from '../data/chapters';
+import { chapterParts } from '../data/portfolio';
 import { profile } from '../data/profile';
+
+const LAST_CHAPTER = chapters.length;
+
+/** Alternating bands give the long page rhythm; the closing statement gets the dark one. */
+const toneOf = (number: number): 'paper' | 'deep' | 'forest' => {
+  if (number === LAST_CHAPTER) return 'forest';
+  return number % 2 === 0 ? 'deep' : 'paper';
+};
 ---
 
 <Base title={profile.siteTitle} description={profile.description}>
   <SiteHeader />
   <main id="main">
     <Hero />
-    <Understanding />
-    <Evolution />
-    <LeaderInMe />
-    <Projected />
-    <Context />
-    <Aspirational />
-    <Teams />
-    <Ethics />
-    <MeAsLeader />
+    {
+      chapters.map((chapter) => (
+        <Chapter id={chapter.id} tone={toneOf(chapter.number)}>
+          <Parts parts={chapterParts[chapter.id]} emphasis={chapter.number === LAST_CHAPTER} />
+        </Chapter>
+      ))
+    }
     <Evidence />
   </main>
   <SiteFooter />

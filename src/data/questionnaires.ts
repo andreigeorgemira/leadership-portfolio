@@ -1,8 +1,8 @@
 /**
  * Raw questionnaire results, transcribed from the scanned answer sheets
- * that are also shown in the "Evidence" section of the site.
+ * that are also shown in the "Annex" section of the site.
  */
-import type { ClqTotals } from '../lib/scoring';
+import type { ClqTotals, GolemanTotals } from '../lib/scoring';
 
 /** Conceptualizing Leadership Questionnaire (Northouse, 2021): answers to items 1–24, in order. */
 export const clqAnswers = {
@@ -64,24 +64,42 @@ export const belbinRoles: readonly BelbinRole[] = [
 
 export interface RankedStrength {
   readonly name: string;
+  /** The virtue (VIA) or domain (HIGH5) printed next to the strength in the results. */
   readonly group: string;
-  readonly description: string;
 }
 
-/** VIA Character Strengths survey, top five. */
+/** VIA Character Strengths survey, top five, named as in my answer in section 3. */
 export const viaTopStrengths: readonly RankedStrength[] = [
-  { name: 'Love', group: 'Humanity', description: 'Valuing close relations with others, especially those where sharing and caring are reciprocated.' },
-  { name: 'Humor', group: 'Transcendence', description: 'Liking to laugh and make people smile; using humour to connect and to lighten hard moments.' },
-  { name: 'Kindness', group: 'Humanity', description: 'Being generous with others: helping, caring and doing favours with affection.' },
-  { name: 'Judgement', group: 'Wisdom', description: 'Thinking things through from every side and changing my mind when the evidence changes.' },
-  { name: 'Curiosity', group: 'Wisdom', description: 'Taking an interest in experiences for their own sake; exploring and discovering.' },
+  { name: 'Love', group: 'Humanity' },
+  { name: 'Humor', group: 'Transcendence' },
+  { name: 'Kindness', group: 'Humanity' },
+  { name: 'Judgement', group: 'Wisdom' },
+  { name: 'Curiosity', group: 'Wisdom' },
 ];
 
-/** HIGH5 strengths test, top five. */
+/** HIGH5 strengths test, top five, as listed under "My reports". */
 export const high5Strengths: readonly RankedStrength[] = [
-  { name: 'Time Keeper', group: 'Doing', description: 'Plans, deadlines and getting things delivered on time.' },
-  { name: 'Winner', group: 'Motivating', description: 'Driven to reach goals and to do well.' },
-  { name: 'Catalyst', group: 'Motivating', description: 'Gets things moving and starts when others are still waiting.' },
-  { name: 'Empathizer', group: 'Feeling', description: 'Picks up on how others feel and responds to it.' },
-  { name: 'Deliverer', group: 'Doing', description: 'Keeps promises and follows through on commitments.' },
+  { name: 'Time Keeper', group: 'Doing domain' },
+  { name: 'Winner', group: 'Motivating domain' },
+  { name: 'Catalyst', group: 'Motivating domain' },
+  { name: 'Empathizer', group: 'Feeling domain' },
+  { name: 'Deliverer', group: 'Doing domain' },
 ];
+
+/**
+ * Goleman Leadership Style Questionnaire: points written by hand next to items
+ * 1–36 of the scoring table (page 8 of the portfolio), in item order.
+ */
+export const golemanAnswers: readonly number[] = [
+  2, 1, 3, 2, 3, 2, 3, 3, 4, 1, 3, 3, 3, 2, 2, 3, 1, 2, 3, 3, 2, 3, 4, 3, 2, 3, 2, 2, 3, 3, 3, 3, 3, 4, 2, 4,
+];
+
+/** The TOTALS row as handwritten on the same table; tests check the items add up to it. */
+export const golemanReportedTotals: GolemanTotals = {
+  coercive: 14,
+  pacesetting: 16,
+  democratic: 18,
+  coaching: 16,
+  affiliative: 16,
+  authoritative: 15,
+};

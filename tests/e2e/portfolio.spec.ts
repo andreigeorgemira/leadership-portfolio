@@ -2,12 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const CHAPTER_TITLES = [
-  'Understanding leadership',
-  'How my view evolved',
-  'The leader in me',
-  'The projected leader',
-  'The situation',
-  'The aspirational leader',
+  'Understanding of Leadership',
+  'At the end of this course',
+  'The Leader in Me',
+  'The Projected Leader',
+  'The situation/context',
+  'Visualizing Me as a Leader in the Future (The Aspirational Leader)',
   'Leading teams',
   'Ethical leadership',
   'Me as a leader',
@@ -28,23 +28,58 @@ test.describe('portfolio page', () => {
 
     await page.goto('/');
 
-    await expect(page).toHaveTitle(/Paula Bravo/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Developing my self-knowledge as a leader/);
+    await expect(page).toHaveTitle(/Paula Bravo Quirós/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Developing my self-knowledge as a Leader/);
     expect(errors).toEqual([]);
   });
 
-  test('renders the nine chapters of the guide in order, then the evidence', async ({ page }) => {
+  test('renders the nine sections of the PDF in order, then the annex', async ({ page }) => {
     await page.goto('/');
 
     const headings = page.locator('main section[data-chapter-label]:not(#top) h2');
 
-    await expect(headings).toHaveText([...CHAPTER_TITLES, 'Evidence']);
+    await expect(headings).toHaveText([...CHAPTER_TITLES, 'Annex']);
+  });
+
+  test('shows the questions and answers of the PDF word for word', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(
+      page.getByRole('heading', { level: 3, name: /How would you evaluate, on a scale from 1 \(low\) to 5 \(high\)/ }),
+    ).toBeAttached();
+    await expect(page.getByText('I would give it a 3.', { exact: false })).toBeAttached();
+    await expect(page.getByText(/my least preferred roles are Coordinator and Monitor Evaluator/)).toBeAttached();
+  });
+
+  test('every chart links to the annex images it is read from', async ({ page }) => {
+    await page.goto('/');
+    const charts = page.locator('main figure.chart');
+
+    await expect(charts).toHaveCount(6);
+    for (const chart of await charts.all()) {
+      await expect(chart.locator('a[data-lightbox-src]').first()).toBeAttached();
+    }
+  });
+
+  test('a chart source link opens the scan with its title and close button above the image', async ({ page }) => {
+    await page.goto('/#teams');
+    const lightbox = page.locator('#lightbox');
+
+    await page.locator('#teams').getByRole('link', { name: /Belbin Self-Perception Inventory, section totals and roles/ }).click();
+
+    await expect(lightbox).toBeVisible();
+    await expect(lightbox.locator('[data-lightbox-caption]')).toHaveText(
+      'Belbin Self-Perception Inventory, section totals and roles',
+    );
+    const closeBox = await lightbox.getByRole('button', { name: 'Close' }).boundingBox();
+    const imageBox = await lightbox.locator('img').boundingBox();
+    expect(closeBox && imageBox && closeBox.y + closeBox.height <= imageBox.y).toBe(true);
   });
 
   test('contents link scrolls to its chapter', async ({ page }) => {
     await page.goto('/');
 
-    await page.getByRole('navigation', { name: 'Contents' }).getByRole('link', { name: /Leading teams/ }).click();
+    await page.getByRole('navigation', { name: 'Procedure' }).getByRole('link', { name: /Leading teams/ }).click();
 
     await expect(page).toHaveURL(/#teams$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Leading teams' })).toBeInViewport();
@@ -80,7 +115,7 @@ test.describe('portfolio page', () => {
 
     await chart.getByText('View as table').click();
 
-    const traitRow = chart.getByRole('row', { name: /Trait/ });
+    const traitRow = chart.getByRole('row', { name: /Trait emphasis/ });
     await expect(traitRow).toContainText('15');
     await expect(traitRow).toContainText('20');
   });
@@ -94,7 +129,7 @@ test.describe('portfolio page', () => {
     await expect(lightbox).toBeVisible();
     await expect(lightbox.locator('img')).toHaveJSProperty('complete', true);
     expect(await lightbox.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(lightbox.locator('[data-lightbox-caption]')).toContainText('Scores');
+    await expect(lightbox.locator('[data-lightbox-caption]')).toContainText('total scores');
 
     await page.keyboard.press('Escape');
     await expect(lightbox).toBeHidden();

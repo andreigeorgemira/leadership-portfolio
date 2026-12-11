@@ -1,25 +1,41 @@
 ---
 /**
- * Illustration frame shared by the hero and chapter 6: a tilted card with a
- * handwritten caption. The illustration itself goes in the default slot.
+ * Photo frame shared by the hero and section 6: a slightly tilted card with
+ * an optional handwritten caption.
  */
+import { Image } from 'astro:assets';
+import { photos, type PhotoId } from '../../data/photos';
+
 interface Props {
-  caption: string;
+  photo: PhotoId;
+  caption?: string;
   /** Rotation in degrees; the cards lean in opposite directions across the page. */
   tilt?: number;
+  /** Rendered width hint in CSS pixels, used to pick image sizes. */
+  width?: number;
+  loading?: 'eager' | 'lazy';
 }
 
-const { caption, tilt = 1.2 } = Astro.props;
+const { photo, caption, tilt = 1.2, width = 560, loading = 'lazy' } = Astro.props;
+const { image, alt } = photos[photo];
 ---
 
 <figure class="postcard" style={`--tilt:${tilt}deg`}>
-  <slot />
-  <figcaption class="hand">{caption}</figcaption>
+  <Image
+    src={image}
+    alt={alt}
+    widths={[width, width * 2]}
+    sizes={`(min-width: 960px) ${width}px, 92vw`}
+    loading={loading}
+    fetchpriority={loading === 'eager' ? 'high' : 'auto'}
+    decoding="async"
+  />
+  {caption && <figcaption class="hand">{caption}</figcaption>}
 </figure>
 
 <style>
   .postcard {
-    --art-radius: 22px;
+    --art-radius: 16px;
     margin: 0;
     position: relative;
     padding: var(--space-3);
@@ -32,14 +48,21 @@ const { caption, tilt = 1.2 } = Astro.props;
     rotate: var(--tilt);
   }
 
-  .postcard > :global(svg) {
+  .postcard :global(img) {
+    display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
     border-radius: var(--art-radius);
+    outline: 1px solid rgb(0 0 0 / 0.1);
+    outline-offset: -1px;
   }
 
   figcaption {
     margin: var(--space-3) var(--space-2) var(--space-1);
-    font-size: 1.45rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    color: var(--terra-ink);
   }
 </style>

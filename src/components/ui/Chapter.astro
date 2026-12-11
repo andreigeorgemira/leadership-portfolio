@@ -28,11 +28,7 @@ const headingId = `${id}-title`;
           <path d="M2 9 C 20 2, 34 13, 52 7 S 86 3, 118 8" pathLength="1"></path>
         </svg>
       </p>
-      <div>
-        <p class="eyebrow">Chapter {chapter.number}</p>
-        <h2 id={headingId}>{chapter.title}</h2>
-        <p class="prompt">{chapter.prompt}</p>
-      </div>
+      <h2 id={headingId}>{chapter.title}</h2>
     </header>
     <div class="chapter-body">
       <slot />
@@ -60,14 +56,14 @@ const headingId = `${id}-title`;
 
   .chapter-head {
     display: grid;
-    gap: var(--space-3) var(--space-6);
-    align-items: start;
-    margin-bottom: var(--space-8);
+    gap: var(--space-4) var(--space-6);
+    align-items: end;
+    margin-bottom: var(--space-7);
   }
 
   @media (min-width: 860px) {
     .chapter-head {
-      grid-template-columns: 9rem minmax(0, 1fr);
+      grid-template-columns: 7rem minmax(0, 1fr);
     }
   }
 
@@ -77,7 +73,7 @@ const headingId = `${id}-title`;
     font-family: var(--font-display);
     font-style: italic;
     font-weight: 380;
-    font-size: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+    font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
     line-height: 0.9;
     color: var(--terra);
     font-variant-numeric: lining-nums;
@@ -112,19 +108,7 @@ const headingId = `${id}-title`;
 
   h2 {
     font-size: var(--step-3);
-    margin-top: var(--space-2);
-  }
-
-  .prompt {
-    margin-top: var(--space-4);
-    max-width: 56ch;
-    color: var(--ink-2);
-    font-size: var(--step-1);
-    line-height: 1.5;
-  }
-
-  .tone-forest .eyebrow {
-    color: var(--ink-3);
+    text-wrap: balance;
   }
 
   @media (prefers-reduced-motion: no-preference) {

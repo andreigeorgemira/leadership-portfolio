@@ -1,9 +1,10 @@
-# Leadership portfolio — Paula Bravo
+# Leadership portfolio — Paula Bravo Quirós
 
 Static Astro site for the *Leadership and Team Management* portfolio
-("Developing my self-knowledge as a leader"). One page, nine chapters that
-follow the course guide, plus an evidence appendix with the scanned
-questionnaires. No database, no backend.
+("Portfolio: Developing my self-knowledge as a Leader"). One page with the
+nine sections of the portfolio PDF in its order, every question and answer
+word for word, charts built from the questionnaire results, and an annex with
+the original images. No database, no backend.
 
 ## Commands
 
@@ -14,7 +15,7 @@ questionnaires. No database, no backend.
 | `npm run build`         | Build the static site into `dist/`                        |
 | `npm run preview`       | Serve `dist/` locally                                     |
 | `npm run check`         | Type-check `.astro` and `.ts` files                       |
-| `npm test`              | Unit tests (questionnaire scoring, chapter data)          |
+| `npm test`              | Unit tests (questionnaire scoring, content data)          |
 | `npm run test:coverage` | Unit tests with coverage (80% threshold)                  |
 | `npm run test:e2e`      | Playwright E2E + axe accessibility checks (desktop + mobile) |
 
@@ -24,22 +25,31 @@ First E2E run: `npx playwright install chromium`.
 
 ```text
 src/
-├── data/            # all content that is data: chapters, questionnaire answers, strengths, evidence images
-├── lib/scoring.ts   # CLQ scoring, averages, scale positions (unit-tested)
+├── data/
+│   ├── portfolio.ts     # the PDF's text, verbatim and in order, as "parts" per chapter
+│   ├── chapters.ts      # section numbers and titles
+│   ├── questionnaires.ts# numbers transcribed from the questionnaire images
+│   ├── evidence.ts      # annex images, in PDF order, with ids the charts link to
+│   └── photos.ts        # hotel photos (Unsplash License)
+├── lib/             # CLQ and Goleman scoring, annex lookup (unit-tested)
 ├── components/
-│   ├── charts/      # Dumbbell, BarList, ManagerialGrid (plain HTML/SVG, no chart library)
-│   ├── sections/    # one component per chapter; long chapters split into sub-folders
+│   ├── content/     # renders a chapter's parts: prompts, Q&A, leaders table
+│   ├── charts/      # ChartCard frame, Dumbbell, BarList (plain HTML, no chart library)
+│   ├── figures/     # which chart goes in which figure slot, with its annex sources
+│   ├── evidence/    # links that open an annex image in the lightbox
+│   ├── sections/    # hero and annex
 │   ├── layout/      # header with chapter menu, footer
-│   └── ui/          # Chapter wrapper, QA block, PullQuote
+│   └── ui/          # Chapter wrapper, QA block, photo postcard
 ├── scripts/site.ts  # progressive enhancement: scroll reveals, current chapter, progress bar, dialogs
 ├── styles/global.css# design tokens and shared styles
-└── assets/evidence/ # questionnaire scans (optimised to WebP at build time)
+├── assets/evidence/ # images from the PDF and the Belbin results (optimised to WebP at build time)
+└── assets/photos/   # hotel photos
 ```
 
-Reflection text lives in the section components; questionnaire numbers live in
-`src/data/questionnaires.ts`. The unit tests check that the transcribed CLQ
-answers add up to the totals written on the original sheets, so a typo in the
-data fails the build's tests.
+To change any text, edit `src/data/portfolio.ts`; the page renders it as is.
+Questionnaire numbers live in `src/data/questionnaires.ts`. The unit tests
+check that the transcribed CLQ and Goleman answers add up to the totals
+written by hand on the original sheets, so a typo in the data fails the tests.
 
 ## Deploy
 
