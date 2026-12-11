@@ -135,18 +135,25 @@ test.describe('portfolio page', () => {
     await expect(lightbox).toBeHidden();
   });
 
-  test('lightbox close button stays reachable after scrolling a tall scan', async ({ page }) => {
-    await page.goto('/#evidence');
-    const lightbox = page.locator('#lightbox');
+  for (const name of [/items 9 to 21/, /HIGH5 results/, /Points per section and role totals/]) {
+    test(`full-size scan ${name.source} fits the screen without scrolling`, async ({ page }) => {
+      await page.goto('/#evidence');
+      const lightbox = page.locator('#lightbox');
+      const image = lightbox.locator('img');
 
-    await page.getByRole('link', { name: /items 1 to 21/ }).click();
-    await expect(lightbox.locator('img')).toHaveJSProperty('complete', true);
-    await lightbox.locator('.lightbox-scroll').evaluate((area) => area.scrollTo(0, area.scrollHeight));
+      await page.getByRole('link', { name }).click();
+      await expect(image).toHaveJSProperty('complete', true);
 
-    await expect(lightbox.getByRole('button', { name: 'Close' })).toBeInViewport();
-    await lightbox.getByRole('button', { name: 'Close' }).click();
-    await expect(lightbox).toBeHidden();
-  });
+      const viewport = page.viewportSize();
+      const box = await image.boundingBox();
+      expect(viewport && box).toBeTruthy();
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(viewport!.height);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width);
+      expect(await lightbox.evaluate((dialog) => dialog.scrollHeight <= dialog.clientHeight)).toBe(true);
+      await expect(lightbox.getByRole('button', { name: 'Close' })).toBeInViewport();
+    });
+  }
 
   test('choosing a chapter in the menu moves keyboard focus to that chapter', async ({ page }) => {
     await page.goto('/');
