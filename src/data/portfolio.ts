@@ -21,7 +21,7 @@ export type Part =
 
 export const portfolioTitle = {
   course: 'Leadership and Team Management',
-  title: 'Portfolio: Developing my self-knowledge as a Leader',
+  title: 'Portfolio: The leader in me',
 } as const;
 
 export interface LeaderRow {

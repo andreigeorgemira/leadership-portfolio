@@ -1,7 +1,7 @@
 # Leadership portfolio — Paula Bravo Quirós
 
 Static Astro site for the *Leadership and Team Management* portfolio
-("Portfolio: Developing my self-knowledge as a Leader"). One page with the
+("Portfolio: The leader in me"). One page with the
 nine sections of the portfolio PDF in its order, every answer word for word
 (with the guide's question where it heads one), charts built from the
 questionnaire results, and an annex with the original images. No database, no backend.

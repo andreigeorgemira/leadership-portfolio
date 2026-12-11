@@ -29,7 +29,7 @@ test.describe('portfolio page', () => {
     await page.goto('/');
 
     await expect(page).toHaveTitle(/Paula Bravo Quirós/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Developing my self-knowledge as a Leader/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The leader in me');
     expect(errors).toEqual([]);
   });
 
