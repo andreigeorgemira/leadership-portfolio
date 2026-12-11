@@ -1,0 +1,64 @@
+---
+import Chapter from '../ui/Chapter.astro';
+import Dumbbell from '../charts/Dumbbell.astro';
+import { clqAnswers } from '../../data/questionnaires';
+import { CLQ_DIMENSIONS, CLQ_SCALE, scoreClq } from '../../lib/scoring';
+
+const start = scoreClq(clqAnswers.start);
+const end = scoreClq(clqAnswers.end);
+
+const rows = CLQ_DIMENSIONS.map((dimension) => ({
+  label: dimension.label,
+  a: start[dimension.key],
+  b: end[dimension.key],
+}));
+---
+
+<Chapter id="evolution" tone="deep">
+  <div class="layout">
+    <div class="chart-col" data-observe data-reveal>
+      <Dumbbell
+        title="Conceptualising Leadership Questionnaire"
+        note="Each emphasis sums four items, so scores range from 4 to 20."
+        rows={rows}
+        min={CLQ_SCALE.min}
+        max={CLQ_SCALE.max}
+        ticks={[4, 8, 12, 16, 20]}
+        aName="Start of course"
+        bName="End of course"
+      />
+    </div>
+
+    <div class="text-col prose" data-observe data-reveal style="--i:1">
+      <p class="lead">
+        At the start my highest score was skill emphasis (18). At the end, it is <span class="hl"
+          >trait emphasis (20)</span
+        >, followed by skill, relationship and process emphasis (17 each).
+      </p>
+      <p>
+        I think my conception of leadership has evolved during this course. Now I give more importance to the personal
+        traits of the leader, like being empathetic, trustworthy or self-confident. I think that this is because of a
+        film about Steve Jobs that we watched in class and the discussion we had about it.
+      </p>
+      <p>
+        On the other hand, my ability and behavior emphasis have stayed the same, and they are still my lowest scores.
+        I think that this means that I still think that leadership is not only something that can be learned or a set
+        of actions, but <span class="hl">something that is also connected to the personality of the leader</span>.
+      </p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  @media (min-width: 980px) {
+    .layout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+</style>

@@ -1,0 +1,165 @@
+---
+const elements = [
+  { name: 'Struggle', body: 'The conflict was expressed when I complained about my part in the WhatsApp group.' },
+  {
+    name: 'Interdependence',
+    body: 'We all depended on each other: we needed everyone’s part to finish the project and we would all get the same grade.',
+  },
+  { name: 'Feelings', body: 'I felt angry at first and then bad for getting angry, and the others could feel attacked.' },
+  { name: 'Differences', body: 'I thought that the division of the tasks was unfair, while the others thought it was fair.' },
+];
+
+const resolution = [
+  'The others offered to help me with my part and tried to calm me down.',
+  'I apologized and told them that I didn’t want it to sound like that.',
+  'Later, I realized that my part was fine and I told them that I had been wrong.',
+];
+---
+
+<div class="subsection">
+  <h3 class="subhead" data-observe data-reveal>A conflict, taken apart</h3>
+  <p class="lead setup" data-observe data-reveal>
+    When I saw the part that I had to do, I got angry because I thought that I had to work more than the rest, and I said
+    it in a bad way through WhatsApp, where it could sound even worse than it was.
+  </p>
+
+  <dl class="elements">
+    {
+      elements.map((element, index) => (
+        <div class="element" data-observe data-reveal style={`--i:${index}`}>
+          <dt>{element.name}</dt>
+          <dd>{element.body}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="grid-2 dimensions">
+    <section class="card" data-observe data-reveal aria-labelledby="dim-content">
+      <p class="eyebrow" id="dim-content">Content dimension</p>
+      <p>The division of the tasks, because I thought that my part was bigger than the others’.</p>
+    </section>
+    <section class="card" data-observe data-reveal style="--i:1" aria-labelledby="dim-relational">
+      <p class="eyebrow" id="dim-relational">Relational dimension</p>
+      <p>
+        The way I said it: it sounded like an attack and could affect the relationship and the trust between us,
+        especially because the other members are friends with each other and I am not.
+      </p>
+    </section>
+  </div>
+
+  <div class="resolution" data-observe data-reveal>
+    <h4>How we managed it</h4>
+    <ol>
+      {resolution.map((step) => <li>{step}</li>)}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .setup {
+    max-width: 52rem;
+    margin-bottom: var(--space-6);
+  }
+
+  .elements {
+    margin: 0 0 var(--space-6);
+    display: grid;
+    gap: 2px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    overflow: hidden;
+  }
+
+  @media (min-width: 760px) {
+    .elements {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .element {
+    background: var(--card);
+    padding: var(--space-5);
+  }
+
+  dt {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 560;
+    margin-bottom: var(--space-2);
+  }
+
+  dt::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    background: var(--terra);
+    vertical-align: 0.15em;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .dimensions {
+    margin-bottom: var(--space-7);
+  }
+
+  .dimensions .eyebrow {
+    margin-bottom: var(--space-2);
+  }
+
+  .resolution h4 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .resolution ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+    display: grid;
+    gap: var(--space-4);
+    max-width: 48rem;
+  }
+
+  .resolution li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 3.25rem;
+    min-height: 2.25rem;
+    font-size: var(--step-1);
+  }
+
+  .resolution li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--forest-2);
+    color: var(--forest-2);
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+
+  .resolution li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(1.125rem - 0.75px);
+    top: 2.5rem;
+    bottom: calc(-1 * var(--space-4) + 0.25rem);
+    width: 1.5px;
+    background: var(--line-strong);
+  }
+</style>

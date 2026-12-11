@@ -1,0 +1,89 @@
+---
+import BarList from '../../charts/BarList.astro';
+import QA from '../../ui/QA.astro';
+import { belbinRoles } from '../../../data/questionnaires';
+
+const bands = [
+  { key: 'prominent', label: 'Prominent' },
+  { key: 'manageable', label: 'Manageable' },
+  { key: 'least', label: 'Least preferred' },
+];
+
+const maxScore = Math.max(...belbinRoles.map((role) => role.score));
+const rows = belbinRoles.map((role) => ({ label: role.role, value: role.score, band: role.band }));
+---
+
+<div class="subsection">
+  <h3 class="subhead" data-observe data-reveal>My team roles</h3>
+  <div class="roles">
+    <div data-observe data-reveal>
+      <BarList title="Belbin Self-Perception Inventory" note="Points per team role." rows={rows} max={maxScore} bands={bands} />
+    </div>
+    <div class="flip prose" data-observe data-reveal style="--i:1">
+      <h4>The flipside of my strengths</h4>
+      <p>
+        As a <strong>Shaper</strong>, I can be impatient and say things in a bad way when I feel pressure, like when I
+        got angry because I thought I had to work more than the rest. As a <strong>Completer Finisher</strong>, I find
+        it hard to delegate and I prefer to do things myself so that they turn out well.
+      </p>
+      <p>
+        To manage these weaknesses, I would <span class="hl">take some time before answering when I get angry</span>,
+        and ask people how they are doing before pressuring them, thinking that there has to be a reason and not that it
+        is because of laziness. I would also try to trust others more and let them do their part, instead of doing it
+        myself.
+      </p>
+    </div>
+  </div>
+
+  <QA question="Which roles did my group see in me? Does it match how I see myself?">
+    <p>
+      I couldn’t attend the session where my group assigned the team roles, so they didn’t allocate any role to me.
+      However, based on my behaviour in the group, I think they would see me as a Shaper, because I usually take the
+      initiative to start and set deadlines, and as a Completer Finisher, because I care about delivering on time. This
+      would match how I see myself in the Self-Perception Inventory.
+    </p>
+  </QA>
+  <QA question="What are the strengths and weaknesses of my team’s composition? What would I change?">
+    <p>
+      Our team has five members, but I only know the roles of two of us. I am a Shaper and a Completer Finisher, and the
+      other leader is a Completer Finisher and an Implementer.
+    </p>
+    <p>
+      Our strength was that each person did their own part and we helped each other with what we needed. Our weakness
+      was that we lacked more ideas, involvement and feeling more united. As a leader, I would try to agree on a common
+      idea and do the work more together.
+    </p>
+  </QA>
+  <QA question="How can I use the unique talents of each group member?">
+    <p>
+      By giving each person the tasks that fit their role best. One of my classmates is a Completer Finisher and an
+      Implementer, so he could be in charge of turning our ideas into actions and checking the final details before we
+      deliver. As a Shaper, I could take the initiative to start, divide the tasks and set the deadlines, and let the
+      others contribute where they are better than me.
+    </p>
+    <p>
+      To be honest, I haven’t explored these talents much. Before this activity, I knew more or less what each person
+      was good at, but I didn’t think about it when we divided the tasks. Now I would{' '}
+      <span class="hl">ask each person what they prefer to do</span> and divide the work according to their strengths.
+    </p>
+  </QA>
+</div>
+
+<style>
+  .roles {
+    display: grid;
+    gap: var(--space-7);
+    align-items: start;
+    margin-bottom: var(--space-6);
+  }
+
+  @media (min-width: 960px) {
+    .roles {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .flip h4 {
+    font-size: var(--step-2);
+  }
+</style>

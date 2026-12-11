@@ -1,0 +1,365 @@
+---
+/**
+ * Dumbbell chart: two scores per row on a shared scale (e.g. start vs end of
+ * course, self-rating vs others). Values are listed in a text column and in a
+ * table view, so identity never depends on colour alone.
+ */
+import { positionOnScale } from '../../lib/scoring';
+
+export interface DumbbellRow {
+  readonly label: string;
+  readonly a: number;
+  readonly b: number;
+}
+
+interface Props {
+  title: string;
+  note?: string;
+  rows: readonly DumbbellRow[];
+  min: number;
+  max: number;
+  ticks: readonly number[];
+  aName: string;
+  bName: string;
+}
+
+const { title, note, rows, min, max, ticks, aName, bName } = Astro.props;
+
+const format = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+
+const plotted = rows.map((row) => ({
+  ...row,
+  aPos: positionOnScale(row.a, min, max),
+  bPos: positionOnScale(row.b, min, max),
+  summary: `${row.label}: ${aName} ${format(row.a)}, ${bName} ${format(row.b)}`,
+}));
+
+const tickPositions = ticks.map((tick) => ({ tick, pos: positionOnScale(tick, min, max) }));
+---
+
+<figure class="chart" data-observe>
+  <figcaption class="chart-head">
+    <span class="chart-title">{title}</span>
+    <span class="legend" aria-hidden="true">
+      <span class="key"><span class="swatch a"></span>{aName}</span>
+      <span class="key"><span class="swatch b"></span>{bName}</span>
+    </span>
+    {note && <span class="chart-note">{note}</span>}
+  </figcaption>
+
+  <div class="plot">
+    <div class="gridlines" aria-hidden="true">
+      {tickPositions.map(({ pos }) => <span style={`--x:${pos}`} />)}
+    </div>
+    <ul class="rows">
+      {
+        plotted.map((row, index) => (
+          <li class="row" style={`--a:${row.aPos};--b:${row.bPos};--i:${index}`}>
+            <span class="visually-hidden">{row.summary}</span>
+            <span class="label" aria-hidden="true">{row.label}</span>
+            <span class="track" aria-hidden="true">
+              <span class:list={['seg', { reversed: row.b < row.a }]} />
+              <span class="dot a" />
+              <span class="dot b" />
+            </span>
+            <span class="values" aria-hidden="true">
+              {format(row.a)}
+              <span class="arrow">→</span>
+              <strong>{format(row.b)}</strong>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="axis" aria-hidden="true">
+      {tickPositions.map(({ tick, pos }) => <span style={`--x:${pos}`}>{tick}</span>)}
+    </div>
+  </div>
+
+  <details class="table-view">
+    <summary>View as table</summary>
+    <table>
+      <thead>
+        <tr><th scope="col"></th><th scope="col">{aName}</th><th scope="col">{bName}</th></tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              <td>{format(row.a)}</td>
+              <td>{format(row.b)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .chart {
+    --label-w: 8.5rem;
+    --values-w: 4.75rem;
+    --gap: var(--space-4);
+    --color-a: var(--terra);
+    --color-b: var(--lagoon);
+    margin: 0;
+    padding: var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
+  }
+
+  @media (max-width: 560px) {
+    .chart {
+      --label-w: 6.75rem;
+      --values-w: 4.25rem;
+      --gap: var(--space-3);
+      padding: var(--space-4);
+    }
+  }
+
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+
+  .chart-title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 560;
+  }
+
+  .chart-note {
+    flex-basis: 100%;
+    color: var(--ink-3);
+    font-size: var(--step--1);
+  }
+
+  .legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .swatch.a {
+    background: var(--color-a);
+  }
+
+  .swatch.b {
+    background: var(--color-b);
+  }
+
+  .plot {
+    position: relative;
+  }
+
+  .gridlines,
+  .axis {
+    position: absolute;
+    left: calc(var(--label-w) + var(--gap));
+    right: calc(var(--values-w) + var(--gap));
+  }
+
+  .gridlines {
+    top: 0;
+    bottom: 1.75rem;
+  }
+
+  .gridlines span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--x) * 1%);
+    width: 1px;
+    background: var(--line);
+  }
+
+  .axis {
+    bottom: 0;
+    height: 1.25rem;
+  }
+
+  .axis span {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rows {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 1.75rem;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: var(--label-w) minmax(0, 1fr) var(--values-w);
+    gap: var(--gap);
+    align-items: center;
+    min-height: 2.25rem;
+    border-radius: var(--radius-s);
+  }
+
+  .row:hover .label {
+    color: var(--ink);
+  }
+
+  .label {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.2;
+  }
+
+  .track {
+    position: relative;
+    height: 1.25rem;
+    container-type: inline-size;
+  }
+
+  .seg {
+    position: absolute;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    left: calc(min(var(--a), var(--b)) * 1%);
+    width: calc(max(var(--a) - var(--b), var(--b) - var(--a)) * 1%);
+    background: var(--ink-3);
+    opacity: 0.55;
+    transform-origin: left center;
+  }
+
+  .seg.reversed {
+    transform-origin: right center;
+  }
+
+  .dot {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--card);
+    transform: translate(-50%, -50%);
+  }
+
+  .dot.a {
+    left: calc(var(--a) * 1%);
+    background: var(--color-a);
+  }
+
+  .dot.b {
+    left: calc(var(--b) * 1%);
+    background: var(--color-b);
+  }
+
+  .values {
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .values strong {
+    color: var(--ink);
+  }
+
+  .arrow {
+    margin-inline: 0.2em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .seg {
+      transform: scaleX(0);
+      transition: transform 0.9s var(--ease-out) calc(0.2s + var(--i) * 70ms);
+    }
+
+    :global(.js) .dot.b {
+      transform: translate(calc(-50% + (var(--a) - var(--b)) * 1cqi), -50%);
+      transition: transform 0.9s var(--ease-out) calc(0.2s + var(--i) * 70ms);
+    }
+
+    :global(.js) .in-view .seg {
+      transform: scaleX(1);
+    }
+
+    :global(.js) .in-view .dot.b {
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .table-view {
+    margin-top: var(--space-4);
+    font-size: var(--step--1);
+  }
+
+  .table-view summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.5rem;
+    list-style: none;
+    cursor: pointer;
+    color: var(--ink-2);
+    font-weight: 600;
+    width: max-content;
+  }
+
+  .table-view summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .table-view summary::before {
+    content: '';
+    border-left: 5px solid currentColor;
+    border-block: 4px solid transparent;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .table-view[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  table {
+    margin-top: var(--space-3);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--space-1) var(--space-4) var(--space-1) 0;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+
+  thead th {
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+</style>

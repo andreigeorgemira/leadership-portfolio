@@ -1,0 +1,48 @@
+---
+import { profile } from '../../data/profile';
+---
+
+<footer class="footer">
+  <div class="container inner">
+    <p class="name">{profile.name}</p>
+    <p>
+      Portfolio for {profile.course} ({profile.courseLocal}), {profile.year}.
+    </p>
+    <p class="sources">
+      Questionnaires: Conceptualising Leadership and Leadership Traits Questionnaires (Northouse, 2021), VIA Character
+      Strengths, HIGH5, Goleman Leadership Style Questionnaire, Belbin Self-Perception Inventory.
+    </p>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--ink);
+    color: #cfd6d1;
+    padding-block: var(--space-8);
+    font-size: var(--step--1);
+  }
+
+  .inner {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    color: var(--paper);
+  }
+
+  .sources {
+    max-width: 60ch;
+    color: #a9b4ad;
+  }
+
+  .top {
+    margin-top: var(--space-4);
+    width: max-content;
+    color: var(--ochre);
+  }
+</style>

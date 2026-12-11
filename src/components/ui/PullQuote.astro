@@ -1,0 +1,56 @@
+---
+interface Props {
+  /** Who said or wrote it; omitted when the quote is Paula's own. */
+  cite?: string;
+  size?: 'md' | 'lg';
+}
+
+const { cite, size = 'md' } = Astro.props;
+---
+
+<figure class:list={['pull', `size-${size}`]} data-observe data-reveal>
+  <svg class="mark" viewBox="0 0 48 36" aria-hidden="true">
+    <path
+      d="M0 36V20C0 8 7 1 19 0l2 6c-7 2-10 6-10 12h9v18H0zm27 0V20c0-12 7-19 19-20l2 6c-7 2-10 6-10 12h9v18H27z"
+    ></path>
+  </svg>
+  <blockquote>
+    <slot />
+  </blockquote>
+  {cite && <figcaption>{cite}</figcaption>}
+</figure>
+
+<style>
+  .pull {
+    margin: 0;
+    position: relative;
+    max-width: 52rem;
+  }
+
+  .mark {
+    width: 2.4rem;
+    fill: var(--ochre);
+    margin-bottom: var(--space-4);
+  }
+
+  blockquote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-2);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .size-lg blockquote {
+    font-size: var(--step-3);
+    line-height: 1.2;
+  }
+
+  figcaption {
+    margin-top: var(--space-4);
+    color: var(--ink-3);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+</style>

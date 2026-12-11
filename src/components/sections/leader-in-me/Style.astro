@@ -1,0 +1,195 @@
+---
+import QA from '../../ui/QA.astro';
+import ManagerialGrid from '../../charts/ManagerialGrid.astro';
+---
+
+<div class="subsection">
+  <h3 class="subhead" data-observe data-reveal>My style</h3>
+
+  <div class="style-grid">
+    <section class="card goleman" data-observe data-reveal aria-labelledby="goleman-title">
+      <p class="eyebrow" id="goleman-title">Goleman Leadership Style Questionnaire</p>
+      <p class="figure"><span class="value">18</span><span class="unit">points</span></p>
+      <p class="style-name">Democratic</p>
+      <p class="muted">
+        My dominant style, but the other five (coercive, pacesetting, coaching, affiliative and authoritative) scored
+        very close, between 14 and 16. I read that as a <span class="hand">flexible</span> style.
+      </p>
+    </section>
+
+    <section class="card spectrum-card" data-observe data-reveal style="--i:1" aria-labelledby="xy-title">
+      <p class="eyebrow" id="xy-title">McGregor: Theory X or Theory Y?</p>
+      <div class="spectrum" aria-hidden="true">
+        <span class="end">Theory X</span>
+        <span class="rail"><span class="marker"></span></span>
+        <span class="end">Theory Y</span>
+      </div>
+      <p class="spectrum-label hand">A mix of both</p>
+      <p class="muted">
+        It depends on the situation and the relationship I have with the person. In some group projects I have let
+        people do things their own way even thinking that I would do it better, but I have also checked someone
+        else’s work because I didn’t trust them or I preferred to do it myself. When someone takes a long time to do
+        their part, I think that the person is lazy instead of thinking that something might have happened to them.
+      </p>
+    </section>
+  </div>
+
+  <div class="blake" data-observe data-reveal>
+    <ManagerialGrid me={{ x: 8.5, y: 7 }} />
+    <div class="prose">
+      <h4>Tasks or relationships?</h4>
+      <p>
+        My inclination depends on the context. In group projects or at work I am more task-oriented, because I care
+        more about the work turning out well, but in my personal life I am more people-oriented: when I make plans with
+        friends I care more about everyone having a good time. Even so, I find more rewards in the process of{' '}
+        <span class="hl">“getting things done”</span>; it gives me more satisfaction to deliver something on time.
+      </p>
+      <p>
+        That places me close to the Team Management style (9,9) in Blake and Mouton’s Managerial Grid, with a tendency
+        towards the task when there is a goal or a deadline.
+      </p>
+      <p>
+        <strong>Task-oriented:</strong> in a group project one person was taking a long time to do their part and we
+        pressured them. We thought they didn’t care, but they had had a personal situation that prevented them from
+        doing it. In the end they did their part and even did more than they had to, to make up for it.
+      </p>
+      <p>
+        <strong>People-oriented:</strong> there have been days when I didn’t feel like doing a plan or I had other plans
+        for myself, and I put them aside to do something that a friend wanted to do.
+      </p>
+      <p>
+        Even being aware of this, I would like to balance both things in work contexts: having my goal clear but being
+        aware of the situation of the rest.
+      </p>
+    </div>
+  </div>
+
+  <QA question="Was I surprised by my Goleman result? When is my dominant style most appropriate?">
+    <p>
+      A little. I think that my dominant style is more appropriate in personal situations, when I have to understand
+      someone’s situation, especially if it is someone I care about.
+    </p>
+  </QA>
+  <QA question="Is integrating task and relationship behaviours a challenge for me?">
+    <p>
+      Yes, because in that moment I only see my goal and I don’t think much about the person who is doing it. To
+      integrate both behaviours, I let them decide what to do, or if I decide it, I ask them how they see it. I also ask
+      them how they are doing, trying not to make them see it as pressure.
+    </p>
+  </QA>
+  <QA question="What would I change to improve my leadership?">
+    <p>
+      I would try to be more relationship-oriented in work contexts, but also improve some things about the task. I
+      would try <span class="hl">not to judge people without asking</span>, thinking that there has to be a reason and
+      not that it is because of laziness. About the task, I would try to keep the energy in what I do and finish what I
+      start.
+    </p>
+  </QA>
+</div>
+
+<style>
+  .style-grid {
+    display: grid;
+    gap: var(--space-5);
+    margin-bottom: var(--space-8);
+  }
+
+  @media (min-width: 860px) {
+    .style-grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+
+  .figure {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .value {
+    font-size: clamp(3.5rem, 3rem + 2vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--forest);
+  }
+
+  .unit {
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  .style-name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    margin: var(--space-2) 0 var(--space-3);
+  }
+
+  .muted {
+    color: var(--ink-2);
+  }
+
+  .spectrum {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+
+  .rail {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--terra), var(--line-strong) 50%, var(--lagoon));
+    opacity: 0.85;
+  }
+
+  .marker {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--card);
+    transform: translate(-50%, -50%);
+  }
+
+  .spectrum-label {
+    text-align: center;
+    margin: var(--space-2) 0 var(--space-4);
+  }
+
+  .blake {
+    display: grid;
+    gap: var(--space-7);
+    align-items: start;
+    margin-bottom: var(--space-6);
+  }
+
+  @media (min-width: 900px) {
+    .blake {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .blake h4 {
+    font-size: var(--step-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .marker {
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.6s var(--ease-out) 0.4s;
+    }
+
+    :global(.js) .in-view .marker {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+</style>

@@ -1,0 +1,259 @@
+---
+import Landscape from './Landscape.astro';
+import Postcard from '../ui/Postcard.astro';
+import { chapters, chapterNumberLabel } from '../../data/chapters';
+import { profile } from '../../data/profile';
+
+const facts = [
+  { term: 'Top strength', value: 'Love' },
+  { term: 'Team role', value: 'Shaper' },
+  { term: 'Leadership style', value: 'Democratic' },
+  { term: 'Core values', value: 'Empathy, justice, respect' },
+];
+---
+
+<section id="top" class="hero" aria-labelledby="hero-title" data-chapter-label="Introduction">
+  <div class="container hero-grid">
+    <div class="intro">
+      <p class="kicker">
+        <span>{profile.course}</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Portfolio {profile.year}</span>
+      </p>
+      <h1 id="hero-title">
+        Developing my <em>self-knowledge</em> as a leader
+      </h1>
+      <p class="lead">
+        “I would say that I am a leader who focuses on getting things done. Even though at first that is the only thing
+        I care about, later I stop to think about the people and I try to make them feel good and important.”
+      </p>
+      <p class="byline">
+        <span class="hand">{profile.name}</span>
+      </p>
+
+      <dl class="facts">
+        {
+          facts.map((fact) => (
+            <div>
+              <dt>{fact.term}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="visual">
+      <Postcard caption="“…the manager of a hotel, in a paradise place full of nature.”">
+        <Landscape />
+      </Postcard>
+    </div>
+  </div>
+
+  <nav class="container contents" aria-labelledby="contents-title">
+    <h2 id="contents-title" class="eyebrow">Contents</h2>
+    <ol>
+      {
+        chapters.map((chapter) => (
+          <li>
+            <a href={`#${chapter.id}`}>
+              <span class="num">{chapterNumberLabel(chapter)}</span>
+              <span class="title">{chapter.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</section>
+
+<style>
+  .hero {
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 2rem + 4vw, 6rem));
+    padding-bottom: var(--space-8);
+    position: relative;
+    overflow: clip;
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-7);
+    }
+  }
+
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--forest-2);
+  }
+
+  .sep {
+    color: var(--line-strong);
+  }
+
+  h1 {
+    margin-top: var(--space-5);
+    font-size: var(--step-4);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--forest-2);
+  }
+
+  .lead {
+    margin-top: var(--space-6);
+    max-width: 38rem;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-style: italic;
+    color: var(--ink-2);
+  }
+
+  .byline {
+    margin-top: var(--space-3);
+  }
+
+  .byline .hand {
+    font-size: 2rem;
+  }
+
+  .facts {
+    margin: var(--space-7) 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-6);
+    max-width: 36rem;
+  }
+
+  .facts div {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  dt {
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .visual {
+    max-width: 34rem;
+    justify-self: center;
+    width: 100%;
+  }
+
+  .contents {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .contents h2 {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    margin-bottom: var(--space-3);
+  }
+
+  .contents ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0 var(--space-5);
+  }
+
+  .contents a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .contents .num {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--terra-ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 1.6rem;
+  }
+
+  .contents .title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .contents a:hover .title {
+    transform: translateX(4px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .intro > * {
+      animation: rise 0.9s var(--ease-out) both;
+    }
+
+    .intro > :nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .intro > :nth-child(3) {
+      animation-delay: 0.18s;
+    }
+
+    .intro > :nth-child(4) {
+      animation-delay: 0.26s;
+    }
+
+    .intro > :nth-child(5) {
+      animation-delay: 0.34s;
+    }
+
+    .contents {
+      animation: rise 0.9s var(--ease-out) 0.45s both;
+    }
+
+    .visual {
+      animation: settle 1.2s var(--ease-out) both;
+    }
+
+    @keyframes settle {
+      from {
+        opacity: 0;
+        transform: rotate(3deg) translateY(24px);
+      }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+    }
+  }
+</style>

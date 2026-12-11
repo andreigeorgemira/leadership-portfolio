@@ -1,0 +1,69 @@
+---
+import Chapter from '../ui/Chapter.astro';
+import QA from '../ui/QA.astro';
+
+const coreValues = ['Empathy', 'Justice', 'Respect'];
+---
+
+<Chapter id="ethics" tone="deep">
+  <ul class="values" aria-label="My core values">
+    {
+      coreValues.map((value, index) => (
+        <li data-observe data-reveal style={`--i:${index}`}>
+          {value}
+        </li>
+      ))
+    }
+  </ul>
+
+  <QA question="Am I comfortable talking about these values with others?">
+    <p>It is hard for me to talk about these values with people I don’t trust, although I usually say what I think.</p>
+  </QA>
+  <QA question="What would I change to become a more ethical leader?">
+    <p>
+      I would try <span class="hl">not to judge people without asking</span>, thinking that there has to be a reason and
+      not that it is because of laziness. I would also try to say things in a good way, even when I get angry.
+    </p>
+  </QA>
+  <QA question="A destructive leader from my experience: what made me uncomfortable?">
+    <p>
+      A leader who didn’t treat everyone the same way and who shouted without listening. What made me feel more
+      uncomfortable was that she didn’t treat everyone equally.
+    </p>
+  </QA>
+  <QA question="How did followers respond to this destructive leader?">
+    <p>They complained behind her back and obeyed out of fear.</p>
+  </QA>
+  <QA question="What will I do next time a leader acts destructively towards followers?">
+    <p>
+      It depends on the situation, but if I can afford it, I would tell the leader what I think in a respectful way, and
+      I would talk with the person affected about what I think of the situation.
+    </p>
+  </QA>
+</Chapter>
+
+<style>
+  .values {
+    list-style: none;
+    margin: 0 0 var(--space-8);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2.5rem, 1.6rem + 4.5vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--forest);
+  }
+
+  .values li:nth-child(2) {
+    color: var(--terra);
+  }
+
+  .values li:nth-child(3) {
+    color: var(--lagoon);
+  }
+</style>

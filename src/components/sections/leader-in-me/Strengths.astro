@@ -1,0 +1,122 @@
+---
+import QA from '../../ui/QA.astro';
+import { high5Strengths, viaTopStrengths } from '../../../data/questionnaires';
+
+const lists = [
+  { title: 'VIA Character Strengths', note: 'Top five of 24', items: viaTopStrengths },
+  { title: 'HIGH5 Strengths Test', note: 'Top five', items: high5Strengths },
+];
+---
+
+<div class="subsection">
+  <h3 class="subhead" data-observe data-reveal>My strengths</h3>
+
+  <div class="grid-2">
+    {
+      lists.map((list, listIndex) => (
+        <section class="card ranked" data-observe data-reveal style={`--i:${listIndex}`} aria-label={list.title}>
+          <header>
+            <h4>{list.title}</h4>
+            <p class="eyebrow">{list.note}</p>
+          </header>
+          <ol>
+            {list.items.map((item) => (
+              <li>
+                <span class="name">{item.name}</span>
+                <span class="group">{item.group}</span>
+                <p class="desc">{item.description}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+
+  <QA question="Do my strengths align with my self-characterisation?">
+    <p>
+      My top strengths are love, humor, kindness, judgement and curiosity. I think they align with my
+      self-characterisation, and they also <span class="hl">help me see what I don’t see in myself</span>.
+    </p>
+    <p>
+      After reading my reflection, the teacher told me that my style is like coaching, more like mentoring.
+    </p>
+  </QA>
+</div>
+
+<style>
+  .grid-2 {
+    margin-bottom: var(--space-6);
+  }
+
+  .ranked header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .ranked h4 {
+    margin: 0;
+  }
+
+  ol {
+    list-style: none;
+    counter-reset: rank;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    counter-increment: rank;
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-3) 0 var(--space-3) 2.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  li::before {
+    content: counter(rank);
+    position: absolute;
+    left: 0;
+    top: var(--space-3);
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--paper-deep);
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--terra-ink);
+  }
+
+  li:first-child::before {
+    background: var(--ochre);
+    color: var(--ink);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 560;
+  }
+
+  .group {
+    justify-self: end;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .desc {
+    grid-column: 1 / -1;
+    margin-top: var(--space-1);
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,274 @@
+---
+import { chapters, chapterNumberLabel } from '../../data/chapters';
+import { profile } from '../../data/profile';
+---
+
+<header class="site-header">
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+  <div class="bar container">
+    <a class="brand" href="#top" aria-label={`${profile.name}, back to top`}>
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-name">{profile.name}</span>
+    </a>
+    <p class="current"><span data-current-chapter>Introduction</span></p>
+    <button class="menu-button" type="button" data-open-menu aria-haspopup="dialog" aria-controls="chapter-menu">
+      <span>Chapters</span>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M3 5h12M3 9h12M3 13h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<dialog id="chapter-menu" class="menu" aria-labelledby="chapter-menu-title">
+  <div class="menu-inner">
+    <div class="menu-head">
+      <h2 id="chapter-menu-title" class="eyebrow">Portfolio chapters</h2>
+      <button class="close" type="button" data-close aria-label="Close chapters menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+    <nav aria-label="Chapters">
+      <ol>
+        {
+          chapters.map((chapter) => (
+            <li>
+              <a href={`#${chapter.id}`} data-menu-link>
+                <span class="num">{chapterNumberLabel(chapter)}</span>
+                <span class="title">{chapter.title}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="#evidence" data-menu-link>
+            <span class="num">+</span>
+            <span class="title">Evidence</span>
+          </a>
+        </li>
+      </ol>
+    </nav>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    background: rgb(247 242 232 / 0.86);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    border-bottom: 1px solid rgb(201 188 165 / 0.5);
+  }
+
+  .bar {
+    height: var(--header-h);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+  }
+
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--terra);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    background: var(--forest);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+  }
+
+  .current {
+    justify-self: center;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  :global(.js) .menu-button {
+    display: inline-flex;
+  }
+
+  .menu-button {
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.5rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--card);
+    font-weight: 600;
+    font-size: var(--step--1);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.15s ease;
+  }
+
+  .menu-button:hover {
+    border-color: var(--ink-3);
+  }
+
+  .menu-button:active {
+    transform: scale(0.97);
+  }
+
+  @media (max-width: 560px) {
+    .brand-name,
+    .current {
+      display: none;
+    }
+    .bar {
+      grid-template-columns: auto 1fr;
+    }
+    .menu-button {
+      justify-self: end;
+    }
+  }
+
+  .menu {
+    width: min(560px, 100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto 1rem auto auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -30px rgb(29 38 34 / 0.45);
+  }
+
+  .menu::backdrop {
+    background: rgb(29 38 34 / 0.35);
+    backdrop-filter: blur(2px);
+  }
+
+  .menu[open] {
+    animation: menu-in 0.35s var(--ease-out);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu[open] {
+      animation: none;
+    }
+  }
+
+  .menu-inner {
+    padding: var(--space-5);
+  }
+
+  .menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+  }
+
+  .menu-head h2 {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper-deep);
+    cursor: pointer;
+  }
+
+  .close:hover {
+    background: var(--line);
+  }
+
+  .menu ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-s);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .menu a:hover {
+    background: var(--paper);
+  }
+
+  .menu a[aria-current] {
+    background: var(--paper-deep);
+  }
+
+  .menu a[aria-current] .num {
+    color: var(--terra-ink);
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+</style>

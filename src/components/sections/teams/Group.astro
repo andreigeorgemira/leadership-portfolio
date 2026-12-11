@@ -1,0 +1,223 @@
+---
+import QA from '../../ui/QA.astro';
+
+const COHESION_SCORE = 3;
+const COHESION_MAX = 5;
+const cohesionSteps = Array.from({ length: COHESION_MAX }, (_, index) => index + 1);
+
+const values = [
+  { name: 'Empathy', how: 'Understanding the situation of each person and helping as much as possible.' },
+  { name: 'Justice', how: 'Dividing the tasks fairly.' },
+  { name: 'Respect', how: 'Giving my opinion while respecting the opinions of the rest and accepting them.' },
+];
+---
+
+<div class="subsection">
+  <h3 class="subhead" data-observe data-reveal>Our presentation group</h3>
+
+  <div class="facts">
+    <section class="card" data-observe data-reveal aria-labelledby="team-or-group">
+      <p class="eyebrow" id="team-or-group">Team or group?</p>
+      <p class="big">More a group than a team</p>
+      <p>
+        Each person did their own part separately. However, we talked about it together, so in some moments we also
+        worked as a team.
+      </p>
+    </section>
+    <section class="card" data-observe data-reveal style="--i:1" aria-labelledby="who-led">
+      <p class="eyebrow" id="who-led">Who led?</p>
+      <p class="big">Another classmate and I, informally</p>
+      <p>
+        We organized the work, reviewed what the others had done and proposed changes. Nobody chose us; we took that role
+        naturally. I felt the rest of the group was more distracted, and I had to take the reins to finish on time and
+        make sure everything made sense.
+      </p>
+    </section>
+    <section class="card cohesion" data-observe data-reveal style="--i:2" aria-labelledby="cohesion-title">
+      <p class="eyebrow" id="cohesion-title">Cohesiveness</p>
+      <p class="meter" role="img" aria-label={`${COHESION_SCORE} out of ${COHESION_MAX}`}>
+        {cohesionSteps.map((step) => <span class:list={{ on: step <= COHESION_SCORE }} />)}
+        <span class="score" aria-hidden="true">{COHESION_SCORE}<small>/{COHESION_MAX}</small></span>
+      </p>
+      <p>
+        We commented on the work together and managed to finish it, but each person did their own part separately and
+        some members were distracted or not very interested, so we were not a very united group.
+      </p>
+    </section>
+  </div>
+
+  <div class="grid-2 norms">
+    <section data-observe data-reveal aria-labelledby="norms-plus">
+      <h4 id="norms-plus">Positive norms</h4>
+      <ul class="ticks">
+        <li>We commented on the work together.</li>
+        <li>Everyone knew the topic well.</li>
+      </ul>
+    </section>
+    <section data-observe data-reveal style="--i:1" aria-labelledby="norms-minus">
+      <h4 id="norms-minus">Negative norms</h4>
+      <ul class="ticks ticks--minus">
+        <li>We did some things in a hurry.</li>
+        <li>Some members were distracted or not very interested.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="values" data-observe data-reveal>
+    <h4>Three values I want to model in a group</h4>
+    <ul>
+      {
+        values.map((value) => (
+          <li>
+            <span class="value-name">{value.name}</span>
+            <span class="value-how">{value.how}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <QA question="Have I ever experienced cohesiveness in a group?">
+    <p>
+      I don’t think I have at university, because the way we work is usually always the same: we divide the work and
+      each person does their own part.
+    </p>
+  </QA>
+  <QA question="How did the leader reward group members? Does praising come easily to me?">
+    <p>
+      We congratulated the other members when the work was finished and things went well. Praising depends on the
+      person: if I don’t have much trust with someone, maybe I feel embarrassed, but if I dare to do it, I congratulate
+      them.
+    </p>
+  </QA>
+  <QA question="Do I hold stereotypes about others? How do they affect my leadership?">
+    <p>
+      Yes, I usually think that people are lazy, and this affects my leadership when I have to delegate tasks.
+    </p>
+  </QA>
+  <QA question="How have I included people who are different, and did I feel included?">
+    <p>I have tried to make them feel part of the group by asking for their opinion and defending it.</p>
+    <p>
+      I didn’t feel completely included in this group. I wasn’t very interested in the topic we chose, and the other
+      members are friends with each other and I am not. <span class="hl"
+        >I felt excluded more because of what I felt than because of what they did</span
+      >. Maybe I didn’t do my part either, and I moved away from the group myself.
+    </p>
+  </QA>
+</div>
+
+<style>
+  .facts {
+    display: grid;
+    gap: var(--space-5);
+    margin-bottom: var(--space-7);
+  }
+
+  @media (min-width: 960px) {
+    .facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .big {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.15;
+    margin: var(--space-3) 0 var(--space-3);
+  }
+
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: var(--space-4) 0;
+  }
+
+  .meter span:not(.score) {
+    width: 2.25rem;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--lagoon-3);
+  }
+
+  .meter span.on {
+    background: var(--lagoon);
+  }
+
+  .score {
+    margin-left: var(--space-3);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .score small {
+    font-size: 0.6em;
+    color: var(--ink-3);
+  }
+
+  .norms {
+    margin-bottom: var(--space-7);
+  }
+
+  .norms h4,
+  .values h4 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-4);
+  }
+
+  .values {
+    margin-bottom: var(--space-6);
+  }
+
+  .values ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 760px) {
+    .values ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .values li {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .value-name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--forest-2);
+  }
+
+  .value-how {
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .meter span.on {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    :global(.js) .in-view .meter span.on {
+      transform: scaleX(1);
+    }
+
+    :global(.js) .in-view .meter span.on:nth-child(2) {
+      transition-delay: 0.15s;
+    }
+
+    :global(.js) .in-view .meter span.on:nth-child(3) {
+      transition-delay: 0.3s;
+    }
+  }
+</style>

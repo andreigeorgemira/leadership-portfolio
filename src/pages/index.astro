@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import Hero from '../components/sections/Hero.astro';
+import Understanding from '../components/sections/Understanding.astro';
+import Evolution from '../components/sections/Evolution.astro';
+import LeaderInMe from '../components/sections/LeaderInMe.astro';
+import Projected from '../components/sections/Projected.astro';
+import Context from '../components/sections/Context.astro';
+import Aspirational from '../components/sections/Aspirational.astro';
+import Teams from '../components/sections/Teams.astro';
+import Ethics from '../components/sections/Ethics.astro';
+import MeAsLeader from '../components/sections/MeAsLeader.astro';
+import Evidence from '../components/sections/Evidence.astro';
+import { profile } from '../data/profile';
+---
+
+<Base title={profile.siteTitle} description={profile.description}>
+  <SiteHeader />
+  <main id="main">
+    <Hero />
+    <Understanding />
+    <Evolution />
+    <LeaderInMe />
+    <Projected />
+    <Context />
+    <Aspirational />
+    <Teams />
+    <Ethics />
+    <MeAsLeader />
+    <Evidence />
+  </main>
+  <SiteFooter />
+</Base>

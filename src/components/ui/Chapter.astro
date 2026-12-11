@@ -1,0 +1,140 @@
+---
+import { chapterById, chapterNumberLabel } from '../../data/chapters';
+
+interface Props {
+  id: string;
+  /** Background band of the chapter, alternated to give the long page rhythm. */
+  tone?: 'paper' | 'deep' | 'forest';
+}
+
+const { id, tone = 'paper' } = Astro.props;
+const chapter = chapterById(id);
+const numberLabel = chapterNumberLabel(chapter);
+const headingId = `${id}-title`;
+---
+
+<section
+  id={id}
+  tabindex="-1"
+  class:list={['chapter', `tone-${tone}`]}
+  aria-labelledby={headingId}
+  data-chapter-label={`${numberLabel} · ${chapter.title}`}
+>
+  <div class="container">
+    <header class="chapter-head" data-observe data-reveal>
+      <p class="numeral" aria-hidden="true">
+        {numberLabel}
+        <svg class="squiggle" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 9 C 20 2, 34 13, 52 7 S 86 3, 118 8" pathLength="1"></path>
+        </svg>
+      </p>
+      <div>
+        <p class="eyebrow">Chapter {chapter.number}</p>
+        <h2 id={headingId}>{chapter.title}</h2>
+        <p class="prompt">{chapter.prompt}</p>
+      </div>
+    </header>
+    <div class="chapter-body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .chapter {
+    padding-block: var(--space-9);
+    position: relative;
+  }
+
+  .tone-deep {
+    background: var(--paper-deep);
+  }
+
+  .tone-forest {
+    background: var(--forest);
+    color: var(--paper);
+    --ink-2: #d9e3dc;
+    --ink-3: #b7c8bd;
+    --line: rgb(247 242 232 / 0.18);
+  }
+
+  .chapter-head {
+    display: grid;
+    gap: var(--space-3) var(--space-6);
+    align-items: start;
+    margin-bottom: var(--space-8);
+  }
+
+  @media (min-width: 860px) {
+    .chapter-head {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+
+  .numeral {
+    position: relative;
+    width: max-content;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 380;
+    font-size: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+    line-height: 0.9;
+    color: var(--terra);
+    font-variant-numeric: lining-nums;
+  }
+
+  .tone-forest .numeral {
+    color: var(--ochre);
+  }
+
+  .squiggle {
+    position: absolute;
+    left: 0;
+    bottom: -0.35em;
+    width: 100%;
+    height: 0.22em;
+    overflow: visible;
+  }
+
+  .squiggle path {
+    fill: none;
+    stroke: var(--ochre);
+    stroke-width: 3;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .tone-forest .squiggle path {
+    stroke: var(--terra);
+  }
+
+  h2 {
+    font-size: var(--step-3);
+    margin-top: var(--space-2);
+  }
+
+  .prompt {
+    margin-top: var(--space-4);
+    max-width: 56ch;
+    color: var(--ink-2);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .tone-forest .eyebrow {
+    color: var(--ink-3);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .squiggle path {
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.2s var(--ease-out) 0.35s;
+    }
+
+    :global(.js) .in-view .squiggle path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+import Chapter from '../ui/Chapter.astro';
+
+const situations = [
+  {
+    title: 'When I emerge',
+    body: 'When we had a project to do and I saw that nobody was saying anything. In those situations I made a group and proposed to start, divide the tasks and set a deadline.',
+  },
+  {
+    title: 'The followers I need',
+    body: 'Creative people, because I work better with people who make me feel that I won’t have to give too much of myself. I find it harder to work with people without initiative, because I feel that I will have to do everything myself.',
+  },
+  {
+    title: 'Where my democratic style works',
+    body: 'In personal situations, when I have to understand someone’s situation, and also when the team is competent and we have to reach an agreement together.',
+  },
+];
+---
+
+<Chapter id="context">
+  <ol class="situations">
+    {
+      situations.map((situation, index) => (
+        <li data-observe data-reveal style={`--i:${index}`}>
+          <h3>{situation.title}</h3>
+          <p>{situation.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</Chapter>
+
+<style>
+  .situations {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 900px) {
+    .situations {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-7);
+    }
+  }
+
+  li {
+    padding-top: var(--space-5);
+    border-top: 2px solid var(--ink);
+  }
+
+  h3 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-4);
+  }
+
+  p {
+    font-size: var(--step-1);
+    color: var(--ink-2);
+  }
+</style>

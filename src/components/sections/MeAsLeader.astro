@@ -1,0 +1,67 @@
+---
+import Chapter from '../ui/Chapter.astro';
+import { profile } from '../../data/profile';
+---
+
+<Chapter id="me-as-a-leader" tone="forest">
+  <div class="statement">
+    <p data-observe data-reveal>
+      I would say that I am a leader who focuses on getting things done. Even though at first that is the only thing I
+      care about, later I stop to think about the people and I try to make them feel good and important.
+    </p>
+    <p data-observe data-reveal>
+      I think my biggest strength is <span class="hl">moving the work forward no matter how hard it is</span>, and
+      taking all the opinions into account. I know that I don’t know everything and that I still have a lot to learn.
+    </p>
+    <p data-observe data-reveal>
+      My biggest weakness would be my lack of self-confidence. I need to believe that I can do it and trust my own
+      judgement more. Even though I seem confident and decisive, I feel that I do everything wrong, especially when I
+      have to give a presentation.
+    </p>
+    <p data-observe data-reveal>
+      What surprised me the most is how people see me. In the end, their opinions made me realise that{' '}
+      <span class="hl">people see me differently from how I see myself</span>.
+    </p>
+    <p class="closing" data-observe data-reveal>
+      In the future, I would like to be a leader that people can trust, who knows what they are doing, and with whom you
+      can give your opinion without fear and be listened to.
+    </p>
+    <p class="signature hand" data-observe data-reveal>{profile.firstName}</p>
+  </div>
+</Chapter>
+
+<style>
+  .statement {
+    max-width: 50rem;
+    display: grid;
+    gap: var(--space-6);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.4;
+    font-weight: 380;
+  }
+
+  @media (min-width: 860px) {
+    .statement {
+      margin-left: calc(9rem + var(--space-6));
+    }
+  }
+
+  .statement .hl {
+    background-image: linear-gradient(90deg, rgb(227 176 75 / 0.42), rgb(227 176 75 / 0.3));
+  }
+
+  .closing {
+    font-size: var(--step-3);
+    line-height: 1.2;
+    font-style: italic;
+    color: #fff8ea;
+  }
+
+  .signature {
+    font-size: 3rem;
+    color: var(--ochre);
+    rotate: -4deg;
+    width: max-content;
+  }
+</style>
